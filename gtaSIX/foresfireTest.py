@@ -37,10 +37,10 @@ screenHeight = 900 #900
 # world dimensions (ie. nb of cells in total)
 
 # set surface of displayed tiles (ie. nb of cells that are rendered) -- must be superior to worldWidth and worldHeight
-viewWidth = 64 #32
-viewHeight = 64 #32
+viewWidth = 32 #32
+viewHeight = 32 #32
 
-scaleMultiplier = 0.5 # re-scaling of loaded images
+scaleMultiplier = 0.3 # re-scaling of loaded images
 
 objectMapLevels = 8 # number of levels for the objectMap. This determines how many objects you can pile upon one another.
 
@@ -255,21 +255,16 @@ def render( it = 0 ):
             xTile = ( xViewOffset + x + getWorldWidth() ) % getWorldWidth()
             yTile = ( yViewOffset + y + getWorldHeight() ) % getWorldHeight()
 
-            heightNoise = 0
-            if addNoise == True: # add sinusoidal noise on height positions
-                if it%int(math.pi*2*199) < int(math.pi*199):
-                    # v1.
-                    heightNoise = math.sin(it/23+yTile) * math.sin(it/7+xTile) * heightMultiplier/10 + math.cos(it/17+yTile+xTile) * math.cos(it/31+yTile) * heightMultiplier
-                    heightNoise = math.sin(it/199) * heightNoise
-                else:
-                    # v2.
-                    heightNoise = math.sin(it/13+yTile*19) * math.cos(it/17+xTile*41) * heightMultiplier
-                    heightNoise = math.sin(it/199) * heightNoise
-
-            height = getHeightAt( xTile , yTile ) * heightMultiplier + heightNoise
+            height = getHeightAt( xTile , yTile ) * heightMultiplier 
 
             xScreen = xScreenOffset + x * tileTotalWidth / 2 - y * tileTotalWidth / 2
             yScreen = yScreenOffset + y * tileVisibleHeight / 2 + x * tileVisibleHeight / 2 - height
+            
+            if forest.forest[xTile][yTile]==1:
+                screen.blit(objectType[1],(xScreen-tileTotalWidth/2,yScreen-heightMultiplier))
+            if forest.forest[xTile][yTile]==2:
+                screen.blit(objectType[3],(xScreen-tileTotalWidth/2,yScreen-heightMultiplier))
+
 
             screen.blit( tileType[ getTerrainAt( xTile , yTile ) ] , (xScreen, yScreen)) # display terrain
 
@@ -294,16 +289,6 @@ def initWorld():
     x_offset = 4
     y_offset = 13
 
-    setObjectAt( x_offset+3, y_offset+4, treeId )
-
-    for c in [(20,2),(30,2),(30,12),(20,12)]:
-        for level in range(0,objectMapLevels):
-            setObjectAt(c[0],c[1],blockId,level)
-    for i in range(9):
-        setObjectAt(21+i,2,blockId,objectMapLevels-1)
-        setObjectAt(21+i,12,blockId,objectMapLevels-1)
-        setObjectAt(20,3+i,blockId,objectMapLevels-1)
-        setObjectAt(30,3+i,blockId,objectMapLevels-1)
 
 
 
@@ -318,14 +303,7 @@ def initAgents():
 
 def stepWorld( it = 0 ):
     if it % (maxFps/10) == 0:
-        for x in range(worldWidth):
-            for y in range(worldHeight):
-                if getObjectAt(x,y) == treeId:
-                    for neighbours in ((-1,0),(+1,0),(0,-1),(0,+1)):
-                        if getObjectAt((x+neighbours[0]+worldWidth)%worldWidth,(y+neighbours[1]+worldHeight)%worldHeight) == burningTreeId:
-                            setObjectAt(x,y,burningTreeId)
-                        elif getAgentAt((x+neighbours[0]+worldWidth)%worldWidth,(y+neighbours[1]+worldHeight)%worldHeight) == ghostId:
-                            setObjectAt(x,y,burningTreeId)
+        forest.step()
     return
 
 ### ### ### ### ###
@@ -407,13 +385,13 @@ while userExit == False:
             if event.key == K_ESCAPE:
                 userExit = True
             elif event.key == pygame.K_j:
-                player.move2(0,+1);
+                player.move2(0,+1)
             elif event.key == pygame.K_u:
-                player.move2(0,-1);
+                player.move2(0,-1)
             elif event.key == pygame.K_k:
-                player.move2(+1,0);
+                player.move2(+1,0)
             elif event.key == pygame.K_h:
-                player.move2(-1,0);
+                player.move2(-1,0)
             elif event.key == pygame.K_n and pygame.key.get_mods() & pygame.KMOD_SHIFT:
                 addNoise = not(addNoise)
                 print ("noise is",addNoise) # easter-egg

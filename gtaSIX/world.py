@@ -10,8 +10,8 @@ from pygame.locals import *
 
 #Dimensions du monde
 
-worldWidth = 50
-worldHeight = 50
+worldWidth = 100
+worldHeight = 100
 altMax = 100
 
 
