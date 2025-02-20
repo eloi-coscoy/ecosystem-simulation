@@ -1,5 +1,11 @@
 # PeakWorld
 
+Eloi COSCOY 21305993 Responsable Environnement 
+Manh Quang Do PHAM 21301438 Responsable Agents
+
+
+
+
 
 
 ## Getting started
