@@ -5,8 +5,7 @@ from random import *
 import math
 import time
 
-import pygame
-from pygame.locals import *
+from feudeforet import Forest
 
 #Dimensions du monde
 
@@ -14,5 +13,27 @@ worldWidth = 100
 worldHeight = 100
 altMax = 100
 
+class World:
+    def __init__(self,dx,dy):
+        self.dx=dx
+        self.dy=dy
+        self.terrainMap = [x[:] for x in [[0] * dx] * dy]
+        self.agentMap = [x[:] for x in [[0] * dx] * dy]
+        self.agentList=[]
+        self.preyList=[]
+        self.predatorList=[]
+        self.forest: Forest=Forest(self,dx,dy)
 
-world = [[0 for i in range(worldWidth)] for j in range(worldHeight)]
+    def addPrey(self,prey):
+        self.preyList.append(prey)
+        self.agentList.append(prey)
+
+    def addPredator(self,predator):
+        self.predatorList.append(predator)
+        self.agentList.append(predator)
+
+    def step(self):
+        for agent in self.agentList:
+            agent.step()
+        self.forest.step()
+    

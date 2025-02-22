@@ -26,7 +26,7 @@ from pygame.locals import *
 # Random bookmarks:
 # - scaling images: https://stackoverflow.com/questions/43196126/how-do-you-scale-a-design-resolution-to-other-resolutions-with-pygame
 # - thoughts on grid worlds: http://www-cs-students.stanford.edu/~amitp/game-programming/grids/
-# - key pressed? https://stackoverflow.com/questions/16044229/how-to-get-keyboard-input-in-pygame
+# - key pressed? https://stackoverflow.com/questions/16044229/how-to-get-keyboard-input-in-pygame   
 # - basic example to display tiles: https://stackoverflow.com/questions/20629885/how-to-render-an-isometric-tile-based-world-in-python
 # - pygame key codes: https://www.pygame.org/docs/ref/key.html
 # - pygame capture key combination: https://stackoverflow.com/questions/24923078/python-keydown-combinations-ctrl-key-or-shift-key
@@ -76,7 +76,7 @@ screenHeight = 900 #900
 viewWidth = 64 #32
 viewHeight = 64 #32
 
-scaleMultiplier = 0.5 # re-scaling of loaded images
+scaleMultiplier = 0.2 # re-scaling of loaded images
 
 objectMapLevels = 8 # number of levels for the objectMap. This determines how many objects you can pile upon one another.
 

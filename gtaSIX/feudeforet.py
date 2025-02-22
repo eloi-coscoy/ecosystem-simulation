@@ -4,11 +4,10 @@ from random import *
 import math
 import time
 
-import pygame
-from pygame.locals import *  
 
 class Forest:
-    def __init__(self,dx=50,dy=50):
+    def __init__(self,w,dx=50,dy=50):
+        self.w=w
         self.dx = dx
         self.dy = dy
         self.pSpawn = 0.0001
