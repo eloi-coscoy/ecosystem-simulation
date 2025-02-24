@@ -1,0 +1,48 @@
+from agent import Agent
+import random
+
+class PredatorAgent(Agent):
+    def __init__(self,x,y,w):
+        super().__init__(x,y,w,2)
+        self.p_repr=0.2
+        self.p_dep=0.80
+        self.dir=0
+        self.w.agentMap[x][y]=2
+
+    def move(self):
+        match self.dir:
+            case 0:
+                self.y=max(self.y-1,0)
+            case 1:
+                self.x=min(self.x+1,self.w.dx)
+            case 2:
+                self.y=min(self.y+1,self.w.dy)
+            case 3:
+                self.x=max(self.x-1,0)
+
+    def chose_dir(self):
+        if self.w.agentMap[self.x][max(self.y-1,0)]==1:
+            self.dir=0
+        elif self.w.agentMap[min(self.x+1,self.w.dx)][self.y]==1:
+            self.dir=1
+        elif self.w.agentMap[max(self.x-1,0)][self.y]==1:
+            self.dir=2
+        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy)]==1:
+            self.dir=3
+
+
+    def repr(self):
+        if random() < self.p_repr :
+            return
+
+    def step(self):
+        if(not self.alive):
+           return
+        
+        self.repr()
+
+        if random() < self.p_dep:
+            return
+        self.chose_dir()
+        self.move()
+        
