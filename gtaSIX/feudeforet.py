@@ -23,29 +23,29 @@ class Forest:
         self.densite = 0.8
         
         # Peupler la forêt
-        for x in range(self.dx-1):
-            for y in range(self.dy-1):
+        for x in range(self.dx):
+            for y in range(self.dy):
                 if self.densite >= random():
                     self.forest[x][y] = self.healthyTree
         
         # Liste des cases à shuffle
         self.listeCase = [[0, 0] for _ in range(self.dx * self.dy)]
         z = 0
-        for x in range(self.dx-1):
-            for y in range(self.dy-1):
+        for x in range(self.dx):
+            for y in range(self.dy):
                 self.listeCase[z][0] = x
                 self.listeCase[z][1] = y
                 z += 1
 
     def step(self):
-        for i in range(len(self.listeCase)-1):
+        for i in range(len(self.listeCase)):
             self.Lindex = int(random() * len(self.listeCase))
             self.temp = self.listeCase[self.Lindex]
             self.listeCase[self.Lindex] = self.listeCase[i]
             self.listeCase[i] = self.temp
         
         # Mise à jour de l'automate
-        for j in range(len(self.listeCase)-1):
+        for j in range(len(self.listeCase)):
             x = self.listeCase[j][0]
             y = self.listeCase[j][1]
             if self.forest[x][y] == 0:
@@ -55,7 +55,7 @@ class Forest:
                     self.forest[x][y] = 0
 
             elif self.forest[x][y] == 2:
-                self.forest[x][y] = 3
+                self.forest[x][y] = 10
         
             elif self.forest[x][y] == 3:
                 self.forest[x][y] = 0

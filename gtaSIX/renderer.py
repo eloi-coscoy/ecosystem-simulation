@@ -1,0 +1,211 @@
+import sys
+import datetime
+from random import *
+from world import *
+
+import pygame
+from pygame.locals import *
+
+tileTotalWidthOriginal = 164 
+tileTotalHeightOriginal = 200
+tileVisibleHeightOriginal = 64
+
+class Camera:
+    def __init__(self,world,viewWidth=32,viewHeight=32,zoom=0.23,dir=0,pos=(0,0)):
+        self.world=world
+        self.viewWidth = viewWidth
+        self.viewHeight = viewHeight 
+        self.zoom = zoom
+        self.dir=dir #0: N, 1: E, 2: S,3: O
+        self.pos : tuple[int,int] =pos
+        
+    def move(self,vecMouv):
+        a,b=self.pos
+        aV,bV=vecMouv
+        a+=aV
+        b+=bV
+        self.setPos((min(max(0,a), self.world.dx-1),min(max(0,b), self.world.dy-1)))
+
+    def setPos(self,pos):
+        self.pos=pos
+
+    def turnLeft(self):
+        self.setDir((self.dir-1)%4)
+    
+    
+    def turnRight(self):
+        self.setDir((self.dir+1)%4)
+
+    def setDir(self,dir):
+        self.dir=dir
+
+    def setViewWidth(self,viewWidth):
+        self.viewWidth=viewWidth
+
+    def setViewHeight(self,viewHeight):
+        self.viewHeight=viewHeight
+
+    def setZoom(self,zoom):
+        self.zoom=zoom
+    
+        
+
+
+class Game:
+    def __init__(self,cameraW,screenWidth=1400, screenHeight=900,fps=30):
+        self.screenWidth=screenWidth
+        self.screenHeight=screenHeight
+        self.camera : Camera=cameraW
+        self.world=cameraW.world
+        self.maxfps=fps
+        self.tyleDirArr = [x[:] for x in [[0] * 4] * 10] #garde les texture pour les quatres dimensions des tiles
+        self.agentDirArr = [x[:] for x in [[0] * 4] * 10] #garde les texture pour les quatres dimensions des agents
+        self.objectDirArr = [x[:] for x in [[0] * 4] * 10] #garde les texture pour les quatres dimensions des objects
+        self.it=0
+
+    def init(self):
+        global tileTotalWidth, tileTotalHeight, tileTotalWidthOriginal, tileTotalHeightOriginal, heightMultiplier, tileVisibleHeight
+        pygame.init()
+        #pygame.key.set_repeat(5,5)
+        self.fpsClock = pygame.time.Clock()
+        self.screen = pygame.display.set_mode((self.screenWidth, self.screenHeight), DOUBLEBUF)
+        pygame.display.set_caption('PeakWorld')
+        tileTotalWidth = tileTotalWidthOriginal * self.camera.zoom # width of tile image, as stored in memory
+        tileTotalHeight = tileTotalHeightOriginal * self.camera.zoom # height of tile image, as stored in memory
+        tileVisibleHeight = tileVisibleHeightOriginal * self.camera.zoom # height "visible" part of the image, as stored in memory
+        heightMultiplier = tileTotalHeight/6 # should be less than (or equal to) tileTotalHeight
+        self.loadAll()
+
+    def render(self):
+        
+        pygame.draw.rect(self.screen, (0,0,0), (0, 0, self.screenWidth, self.screenHeight), 0) # overkill - can be optimized. (most sprites are already "naturally" overwritten)
+        #pygame.display.update()
+
+        match self.camera.dir: #set the good order in arrays to render
+            case 0:
+                a=0
+                b=self.camera.viewWidth
+                c=0
+                d=self.camera.viewHeight
+                e=1
+                f=1
+            case 1:
+                a=0
+                b=self.camera.viewWidth
+                c=self.camera.viewHeight
+                d=0
+                e=1
+                f=-1
+            case 2:
+                a=self.camera.viewWidth
+                b=0
+                c=self.camera.viewHeight
+                d=0
+                e=-1
+                f=-1
+            case 3:
+                a=self.camera.viewHeight
+                b=0
+                c=0
+                d=self.camera.viewHeight
+                e=-1
+                f=1
+
+        for x in range(a,b,e):
+            for y in range(c,d,f):
+                # assume: north-is-upper-right
+                xTile = ( self.camera.pos[0] + x + self.world.dx ) % self.world.dx
+                yTile = ( self.camera.pos[1] + y + self.world.dy ) %self.world.dy
+
+                height =  self.world.heightMap[yTile][xTile] * heightMultiplier 
+
+                if e > 0 :
+                    xMult=x
+                else:
+                    xMult=(self.camera.viewWidth-1-x)
+                if f > 0 :
+                    yMult=y
+                else:
+                    yMult=(self.camera.viewHeight-1-y)
+
+                xScreen = 0.5*self.screenWidth + xMult * tileTotalWidth / 2 - yMult * tileTotalWidth / 2
+                yScreen =yMult * tileVisibleHeight / 2 + xMult * tileVisibleHeight / 2 - height
+                 
+                if self.world.forest.forest[yTile][xTile] >0:
+                 self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][self.camera.dir],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
+                
+
+
+                self.screen.blit( self.tyleDirArr[ self.world.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen)) # display terrain
+
+        return
+
+    def loadImage(self,path):
+        global tileTotalWidthOriginal,tileTotalHeightOriginal
+        image = pygame.image.load(path).convert_alpha()
+        image = pygame.transform.scale(image, (int(tileTotalWidthOriginal*self.camera.zoom), int(tileTotalHeightOriginal*self.camera.zoom)))
+        return image
+
+    def loadImageDir(self,pathN,pathE,pathS,pathO,type,typeID): #type 0:tiles, 1:agents, 2:objects
+        if type==0:
+            self.tyleDirArr[typeID][0]= self.loadImage(pathN)
+            self.tyleDirArr[typeID][1]= self.loadImage(pathE)
+            self.tyleDirArr[typeID][2]= self.loadImage(pathS)
+            self.tyleDirArr[typeID][3]= self.loadImage(pathO)
+        elif type==1:
+            self.agentDirArr[typeID][0]= self.loadImage(pathN)
+            self.agentDirArr[typeID][1]= self.loadImage(pathE)
+            self.agentDirArr[typeID][2]= self.loadImage(pathS)
+            self.agentDirArr[typeID][3]= self.loadImage(pathO)
+        else:
+            self.objectDirArr[typeID][0]= self.loadImage(pathN)
+            self.objectDirArr[typeID][1]= self.loadImage(pathE)
+            self.objectDirArr[typeID][2]= self.loadImage(pathS)
+            self.objectDirArr[typeID][3]= self.loadImage(pathO)
+        
+    def loadAll(self):
+
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tiles_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tiles_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tiles_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tiles_W.png',0,0)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,1)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_W.png',2,2)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dome_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_W.png',2,3)
+    def stepGame(self):
+        self.render()
+        self.world.step(self.it)
+        self.it+=1
+
+        self.event()
+
+
+        pygame.display.flip()
+        self.fpsClock.tick(self.maxfps)
+
+    def event(self):
+        for event in pygame.event.get():
+            if event.type == QUIT:
+                self.quit()
+            if event.type == KEYUP:
+                if event.key == K_ESCAPE:
+                    self.camera.turnRight()
+                elif event.key == K_UP:
+                    self.camera.move((1,0))
+                elif event.key == K_DOWN:
+                    self.camera.move((-1,0))
+                elif event.key == K_LEFT:
+                    self.camera.move((0,-1))
+                elif event.key == K_RIGHT:
+                    self.camera.move((0,1))
+                elif event.key == pygame.K_z:
+                    self.camera.viewHeight-=2
+                    self.camera.viewWidth-=2
+                elif event.key == pygame.K_s:
+                    self.camera.viewHeight+=2
+                    self.camera.viewWidth+=2
+
+
+    def quit(self):
+        pygame.quit()
+        sys.exit()
+
+
+        

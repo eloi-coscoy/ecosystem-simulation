@@ -23,11 +23,11 @@ class PredatorAgent(Agent):
     def chose_dir(self):
         if self.w.agentMap[self.x][max(self.y-1,0)]==1:
             self.dir=0
-        elif self.w.agentMap[min(self.x+1,self.w.dx)][self.y]==1:
+        elif self.w.agentMap[min(self.x+1,self.w.dx-1)][self.y]==1:
             self.dir=1
         elif self.w.agentMap[max(self.x-1,0)][self.y]==1:
             self.dir=2
-        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy)]==1:
+        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy-1)]==1:
             self.dir=3
 
 

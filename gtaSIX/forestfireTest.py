@@ -305,7 +305,7 @@ def initAgents():
 
 def stepWorld( it = 0 ):
     if it % (maxFps/10) == 0:
-        world.forest.step()
+        world.step()
     return
 
 ### ### ### ### ###

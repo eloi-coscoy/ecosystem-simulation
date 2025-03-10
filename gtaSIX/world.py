@@ -17,6 +17,7 @@ class World:
     def __init__(self,dx,dy):
         self.dx=dx
         self.dy=dy
+        self.heightMap = [x[:] for x in [[0] * dx] * dy]
         self.terrainMap = [x[:] for x in [[0] * dx] * dy]
         self.agentMap = [x[:] for x in [[0] * dx] * dy]
         self.agentList=[]
@@ -32,8 +33,9 @@ class World:
         self.predatorList.append(predator)
         self.agentList.append(predator)
 
-    def step(self):
+    def step(self, it):
         for agent in self.agentList:
             agent.step()
-        self.forest.step()
+        if random()>0.9:
+            self.forest.step()
     
