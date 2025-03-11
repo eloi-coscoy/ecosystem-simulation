@@ -132,8 +132,10 @@ class Game:
                 yScreen =yMult * tileVisibleHeight / 2 + xMult * tileVisibleHeight / 2 - height
                  
                 if self.world.forest.forest[yTile][xTile] >0:
-                 self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][self.camera.dir],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
+                    self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][self.camera.dir],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
                 
+                if self.world.agentMap[yTile][xTile]>0:
+                    self.screen.blit(self.agentDirArr[self.world.agentMap[yTile][xTile]][self.camera.dir],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
 
 
                 self.screen.blit( self.tyleDirArr[ self.world.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen)) # display terrain
@@ -169,6 +171,8 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_W.png',2,2)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dome_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_W.png',2,3)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_W.png',1,2)
     def stepGame(self):
         self.render()
         self.world.step(self.it)

@@ -1,5 +1,5 @@
 from agent import Agent
-import random
+from random import *
 
 class PreyAgent(Agent):
     def __init__(self,x,y,w):
@@ -11,6 +11,7 @@ class PreyAgent(Agent):
 
 
     def move(self):
+        self.w.agentMap[self.x][self.y]=0
         match self.dir:
             case 0:
                 self.y=max(self.y-1,0)
@@ -20,16 +21,20 @@ class PreyAgent(Agent):
                 self.y=min(self.y+1,self.w.dy)
             case 3:
                 self.x=max(self.x-1,0)
+        self.w.agentMap[self.x][self.y]=1
+
 
     def chose_dir(self):
         if self.w.agentMap[self.x][max(self.y-1,0)]==2:
             self.dir=2
-        elif self.w.agentMap[min(self.x+1,self.w.dx)][self.y]==2:
+        elif self.w.agentMap[min(self.x+1,self.w.dx-1)][self.y]==2:
             self.dir=3
         elif self.w.agentMap[max(self.x-1,0)][self.y]==2:
             self.dir=1
-        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy)]==2:
+        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy-1)]==2:
             self.dir=0
+        else:
+            self.dir=(int)(random()*4)
 
 
     def repr(self):
