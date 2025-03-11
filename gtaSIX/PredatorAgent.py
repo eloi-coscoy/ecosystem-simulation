@@ -15,9 +15,9 @@ class PredatorAgent(Agent):
             case 0:
                 self.y=max(self.y-1,0)
             case 1:
-                self.x=min(self.x+1,self.w.dx)
+                self.x=min(self.x+1,self.w.dx-1)
             case 2:
-                self.y=min(self.y+1,self.w.dy)
+                self.y=min(self.y+1,self.w.dy-1)
             case 3:
                 self.x=max(self.x-1,0)
         self.w.agentMap[self.x][self.y]=2
