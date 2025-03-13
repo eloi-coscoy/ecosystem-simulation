@@ -3,7 +3,7 @@ import datetime
 from random import *
 import math
 import time
-
+from meteo import Meteo
 
 class Forest:
     def __init__(self,w,dx=50,dy=50):
@@ -16,6 +16,7 @@ class Forest:
         self.healthyTree = 1
         self.burningTree = 2
         self.burntTree = 3
+        self.propagate = 0.8
         
         self.forest = [[0 for _ in range(self.dy)] for _ in range(self.dx)]
                 
@@ -38,6 +39,19 @@ class Forest:
                 z += 1
 
     def step(self):
+        match self.w.meteo.state:
+            case 0: #Soleil
+                self.pFire = (100-self.w.meteo.hum)/100000 + self.w.meteo.temp/100000
+                self.pSpawn = self.w.meteo.hum/100000 + self.w.meteo.temp/100000
+            case 1: #Pluie 
+                self.pFire = 0
+                self.pSpawn = self.w.meteo.hum/50000 + self.w.meteo.temp/100000
+                self.propagate = 0.4
+            case 2: #Neige
+                self.pFire = (100-self.w.meteo.hum)/100000 + self.w.meteo.temp/100000
+                self.pSpawn = 0
+                self.propagate = 0.6
+        
         for i in range(len(self.listeCase)):
             self.Lindex = int(random() * len(self.listeCase))
             self.temp = self.listeCase[self.Lindex]
@@ -65,13 +79,15 @@ class Forest:
                 self.forest[x][y]-=1
         
             elif (self.forest[x][y] == 1 and
-                    (((x-1) > 0 and self.forest[(x-1)][y] == 2) or
+                    ((((x-1) > 0 and self.forest[(x-1)][y] == 2) or
                     ((x+1) < self.dx and self.forest[(x+1)][y] == 2) or
                     ((y-1) > 0 and self.forest[x][(y-1)] == 2) or
-                    ((y+1) < self.dy and self.forest[x][(y+1)] == 2))
+                    ((y+1) < self.dy and self.forest[x][(y+1)] == 2)) and
+                    random() <= self.propagate)
                     or random()<=self.pFire):
                 self.forest[x][y] = 2
         
+
             
 
         
