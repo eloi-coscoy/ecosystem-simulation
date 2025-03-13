@@ -6,6 +6,7 @@ import math
 import time
 
 from feudeforet import Forest
+from meteo import*
 
 #Dimensions du monde
 
@@ -24,6 +25,7 @@ class World:
         self.preyList=[]
         self.predatorList=[]
         self.forest: Forest=Forest(self,dx,dy)
+        self.meteo = Meteo(self)
 
     def addPrey(self,prey):
         self.preyList.append(prey)
@@ -38,4 +40,5 @@ class World:
             agent.step()
         if random()>0.9:
             self.forest.step()
+        self.meteo.step()
     
