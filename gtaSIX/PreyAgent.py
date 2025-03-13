@@ -26,18 +26,20 @@ class PreyAgent(Agent):
 
 
     def fuite(self):
-        for x,y in self.vision[0]:
+        print("Avant : ",self.dir)
+        for (x,y) in self.vision[0]:
             if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
                 self.dir = 2 #south
                 return
-        for x,y in self.vision[1]:
+        for (x,y) in self.vision[1]:
             if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
                 self.dir = 1 #east
                 return
-        for x,y in self.vision[2]:
+        for (x,y) in self.vision[2]:
             if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
                 self.dir = 3 #west
                 return
+        self.dir = (int)(random()*4)
 
     def repr(self):
         if random() < self.p_repr :
@@ -51,6 +53,9 @@ class PreyAgent(Agent):
 
         if random() < self.p_dep:
             return
+
         self.fuite()
+        print("Après : ",self.dir)
+
         self.move()
         
