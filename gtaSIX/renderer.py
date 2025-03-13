@@ -119,7 +119,7 @@ class Game:
 
                 height =  self.world.heightMap[yTile][xTile] * heightMultiplier 
 
-                if e > 0 :
+                if e > 0 : 
                     xMult=x
                 else:
                     xMult=(self.camera.viewWidth-1-x)
