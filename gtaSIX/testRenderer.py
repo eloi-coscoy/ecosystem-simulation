@@ -20,3 +20,4 @@ world.heightMap[0][2]=1
 game.init()
 while True:
     game.stepGame()
+    print(world.meteo.state)

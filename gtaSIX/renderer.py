@@ -140,6 +140,17 @@ class Game:
 
                 self.screen.blit( self.tyleDirArr[ self.world.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen)) # display terrain
 
+        if self.world.meteo.state==1:
+            for _ in range(100):
+                x = random()*self.screenWidth
+                y = random()*self.screenWidth
+                pygame.draw.line(self.screen, (100, 100,255), (x, y), (x+(int)(random()*30), y + 10))
+        elif self.world.meteo.state==2:
+            for _ in range(100):
+                x = random()*self.screenWidth
+                y = random()*self.screenWidth
+                pygame.draw.line(self.screen, (255, 255,255), (x, y), (x+5, y + 10))
+
         return
 
     def loadImage(self,path):

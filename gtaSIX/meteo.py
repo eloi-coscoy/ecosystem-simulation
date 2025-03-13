@@ -51,30 +51,30 @@ class Meteo :
         self.state = 1
         self.targetHum = 90 + (int)(random()*10)
         self.targetTemp = self.temp + (int)(random()*6)-4
-        self.dureeState = 180
+        self.dureeState = 30
     
     def spawnSoleil(self):
         self.state = 0
         self.targetHum = 30 + (int)(random()*10)
         self.targetTemp = self.temp + (int)(random()*6)
-        self.dureeState = 180
+        self.dureeState = 30
     
     def spawnNeige(self):
         self.state = 2
         self.targetHum = 80 + (int)(random()*10)
         self.targetTemp = 0 + (int)(random()*6)-4
-        self.dureeState = 180
+        self.dureeState = 30
         
 
     def newState(self):
         etat = (int)(random()*3)
         match etat:
             case 0:
-                self.spawnSoleil
+                self.spawnSoleil()
             case 1:
-                self.spawnPluie
+                self.spawnPluie()
             case 2:
-                self.spawnNeige
+                self.spawnNeige()
 
         
         
