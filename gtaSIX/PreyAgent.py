@@ -8,6 +8,7 @@ class PreyAgent(Agent):
         self.p_dep=0.80
         self.dir=0
         self.w.agentMap[x][y]=1
+        self.vision = [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2)],[(-1,1),(-1,0)],[(1,0),(1,1)]]
 
 
     def move(self):
@@ -24,18 +25,19 @@ class PreyAgent(Agent):
         self.w.agentMap[self.x][self.y]=1
 
 
-    def chose_dir(self):
-        if self.w.agentMap[self.x][max(self.y-1,0)]==2:
-            self.dir=2
-        elif self.w.agentMap[min(self.x+1,self.w.dx-1)][self.y]==2:
-            self.dir=3
-        elif self.w.agentMap[max(self.x-1,0)][self.y]==2:
-            self.dir=1
-        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy-1)]==2:
-            self.dir=0
-        else:
-            self.dir=(int)(random()*4)
-
+    def fuite(self):
+        for x,y in self.vision[0]:
+            if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
+                self.dir = 2 #south
+                return
+        for x,y in self.vision[1]:
+            if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
+                self.dir = 1 #east
+                return
+        for x,y in self.vision[2]:
+            if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
+                self.dir = 3 #west
+                return
 
     def repr(self):
         if random() < self.p_repr :
@@ -49,6 +51,6 @@ class PreyAgent(Agent):
 
         if random() < self.p_dep:
             return
-        self.chose_dir()
+        self.fuite()
         self.move()
         

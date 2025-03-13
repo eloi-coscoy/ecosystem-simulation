@@ -8,6 +8,7 @@ class PredatorAgent(Agent):
         self.p_dep=0.80
         self.dir=0
         self.w.agentMap[x][y]=2
+        self.vision = [(0,-1),(0,-2),(0,-3),(0,-4),(1,-2),(1,-3),(1,-4),(-1,-2),(-1,-3),(-1,-4)]
 
     def move(self):
         self.w.agentMap[self.x][self.y]=0
