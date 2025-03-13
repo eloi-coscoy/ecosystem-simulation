@@ -9,6 +9,7 @@ from pygame.locals import *
 tileTotalWidthOriginal = 164 
 tileTotalHeightOriginal = 200
 tileVisibleHeightOriginal = 64
+assombrir=True
 
 class Camera:
     def __init__(self,world,viewWidth=32,viewHeight=32,zoom=0.23,dir=0,pos=(0,0)):
@@ -77,8 +78,31 @@ class Game:
         self.loadAll()
 
     def render(self):
+        global assombrir
+        if self.it%30==0:
+            assombrir= not assombrir
+        if self.it%30>=20:
+            cd=True
+        else:
+            cd=False
+
+
+        if assombrir:
+            if cd:
+                lumi=1
+            else:
+                lumi=1-(self.it%20)/20
+        else:
+            if cd:
+                lumi=0
+            else:
+                lumi=(self.it%20)/20
         
-        pygame.draw.rect(self.screen, (0,0,0), (0, 0, self.screenWidth, self.screenHeight), 0) # overkill - can be optimized. (most sprites are already "naturally" overwritten)
+        r=230*lumi
+        g=230*lumi
+        b=255*lumi
+
+        pygame.draw.rect(self.screen, (r,g,b), (0, 0, self.screenWidth, self.screenHeight), 0) # overkill - can be optimized. (most sprites are already "naturally" overwritten)
         #pygame.display.update()
 
         match self.camera.dir: #set the good order in arrays to render
@@ -144,12 +168,17 @@ class Game:
             for _ in range(100):
                 x = random()*self.screenWidth
                 y = random()*self.screenWidth
-                pygame.draw.line(self.screen, (100, 100,255), (x, y), (x+(int)(random()*30), y + 10))
+                pygame.draw.line(self.screen, (150, 150,255), (x, y), (x+10, y+20))
+
+        
         elif self.world.meteo.state==2:
             for _ in range(100):
                 x = random()*self.screenWidth
                 y = random()*self.screenWidth
-                pygame.draw.line(self.screen, (255, 255,255), (x, y), (x+5, y + 10))
+                pygame.draw.line(self.screen, (255, 255,255), (x, y), (x+(int)(random()*5)+2, y + 10))
+        s = pygame.Surface((self.screenWidth,self.screenHeight))  # the size of your rect
+
+        # overkill - can be optimized. (most sprites are already "naturally" overwritten)
 
         return
 
