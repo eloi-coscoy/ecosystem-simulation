@@ -25,7 +25,7 @@ class Camera:
         aV,bV=vecMouv
         a+=aV
         b+=bV
-        self.setPos((min(max(0,a), self.world.dx-1),min(max(0,b), self.world.dy-1)))
+        self.setPos((min(max(0,self.world.dx-self.viewWidth), a),min(max(0,self.world.dy-self.viewHeight), b)))
 
     def setPos(self,pos):
         self.pos=pos
@@ -79,9 +79,9 @@ class Game:
 
     def render(self):
         global assombrir
-        if self.it%30==0:
+        if self.it%60==0:
             assombrir= not assombrir
-        if self.it%30>=20:
+        if self.it%60>=20:
             cd=True
         else:
             cd=False
@@ -89,14 +89,14 @@ class Game:
 
         if assombrir:
             if cd:
-                lumi=1
-            else:
-                lumi=1-(self.it%20)/20
-        else:
-            if cd:
                 lumi=0
             else:
-                lumi=(self.it%20)/20
+                lumi=1-(self.it%60)/20
+        else:
+            if cd:
+                lumi=1
+            else:
+                lumi=(self.it%60)/20
         
         r=230*lumi
         g=230*lumi
@@ -105,56 +105,60 @@ class Game:
         pygame.draw.rect(self.screen, (r,g,b), (0, 0, self.screenWidth, self.screenHeight), 0) # overkill - can be optimized. (most sprites are already "naturally" overwritten)
         #pygame.display.update()
 
-        match self.camera.dir: #set the good order in arrays to render
-            case 0:
-                a=0
-                b=self.camera.viewWidth
-                c=0
-                d=self.camera.viewHeight
-                e=1
-                f=1
-            case 1:
-                a=0
-                b=self.camera.viewWidth
-                c=self.camera.viewHeight
-                d=0
-                e=1
-                f=-1
-            case 2:
-                a=self.camera.viewWidth
-                b=0
-                c=self.camera.viewHeight
-                d=0
-                e=-1
-                f=-1
-            case 3:
-                a=self.camera.viewHeight
-                b=0
-                c=0
-                d=self.camera.viewHeight
-                e=-1
-                f=1
 
-        for x in range(a,b,e):
-            for y in range(c,d,f):
-                # assume: north-is-upper-right
-                xTile = ( self.camera.pos[0] + x + self.world.dx ) % self.world.dx
-                yTile = ( self.camera.pos[1] + y + self.world.dy ) %self.world.dy
+        match self.camera.dir:
+            case 0:  # Nord
+                start_x, end_x, step_x = 0, self.camera.viewWidth, 1
+                start_y, end_y, step_y = 0, self.camera.viewHeight, 1
+            case 1:  # Est
+                start_x, end_x, step_x = 0, self.camera.viewWidth, 1
+                start_y, end_y, step_y = self.camera.viewHeight - 1, -1, -1
+            case 2:  # Sud
+                start_x, end_x, step_x = self.camera.viewWidth - 1, -1, -1
+                start_y, end_y, step_y = self.camera.viewHeight - 1, -1, -1
+            case 3:  # Ouest
+                start_x, end_x, step_x = self.camera.viewHeight - 1, -1, -1
+                start_y, end_y, step_y = 0, self.camera.viewHeight, 1
 
-                height =  self.world.heightMap[yTile][xTile] * heightMultiplier 
+        # Mettre en cache les propriétés fréquemment accédées
+        view_width = self.camera.viewWidth
+        view_height = self.camera.viewHeight
+        world_width = self.world.dx
+        world_height = self.world.dy
+        camera_pos_x, camera_pos_y = self.camera.pos
 
-                if e > 0 : 
-                    xMult=x
+        # Ajuster la position de la caméra en fonction de la rotation
+        if self.camera.dir == 1:  # Est
+            camera_pos_x, camera_pos_y = camera_pos_y, world_width - camera_pos_x - 1
+        elif self.camera.dir == 2:  # Sud
+            camera_pos_x, camera_pos_y = world_width - camera_pos_x - 1, world_height - camera_pos_y - 1
+        elif self.camera.dir == 3:  # Ouest
+            camera_pos_x, camera_pos_y = world_height - camera_pos_y - 1, camera_pos_x
+
+        # Itérer sur les tuiles dans la fenêtre de vue
+        for x in range(start_x, end_x, step_x):
+            for y in range(start_y, end_y, step_y):
+                # Calculer les coordonnées mondiales de la tuile
+                xTile = (camera_pos_x + x) % world_width
+                yTile = (camera_pos_y + y) % world_height
+
+                # Récupérer la hauteur de la tuile depuis la carte de hauteur
+                height = self.world.heightMap[yTile][xTile] * heightMultiplier
+
+                # Calculer les coordonnées d'écran pour rendre la tuile
+                if step_x > 0:
+                    x_mult = x
                 else:
-                    xMult=(self.camera.viewWidth-1-x)
-                if f > 0 :
-                    yMult=y
-                else:
-                    yMult=(self.camera.viewHeight-1-y)
+                    x_mult = view_width - 1 - x
 
-                xScreen = 0.5*self.screenWidth + xMult * tileTotalWidth / 2 - yMult * tileTotalWidth / 2
-                yScreen =yMult * tileVisibleHeight / 2 + xMult * tileVisibleHeight / 2 - height
-                 
+                if step_y > 0:
+                    y_mult = y
+                else:
+                    y_mult = view_height - 1 - y
+
+                xScreen = 0.5 * self.screenWidth + x_mult * tileTotalWidth / 2 - y_mult * tileTotalWidth / 2
+                yScreen = y_mult * tileVisibleHeight / 2 + x_mult * tileVisibleHeight / 2 - height
+                        
                 if self.world.forest.forest[yTile][xTile] >0:
                     self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][self.camera.dir],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
                 

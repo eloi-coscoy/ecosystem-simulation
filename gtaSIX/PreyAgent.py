@@ -26,7 +26,6 @@ class PreyAgent(Agent):
 
 
     def fuite(self):
-        print("Avant : ",self.dir)
         for (x,y) in self.vision[0]:
             if self.w.agentMap[max(min(x+self.x,self.w.dx-1),0)][max(min(y+self.y,self.w.dy-1),0)] == 2:
                 self.dir = 2 #south
@@ -55,7 +54,6 @@ class PreyAgent(Agent):
             return
 
         self.fuite()
-        print("Après : ",self.dir)
 
         self.move()
         

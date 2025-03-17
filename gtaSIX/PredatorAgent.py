@@ -46,7 +46,6 @@ class PredatorAgent(Agent):
            return
         
         self.repr()
-
         if random() < self.p_dep:
             return
         self.chose_dir()
