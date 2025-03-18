@@ -19,7 +19,8 @@ class Forest:
         self.propagate = 0.8
         
         self.forest = [[0 for _ in range(self.dy)] for _ in range(self.dx)]
-                
+        self.forestDir = [[(int)(random()*4) for _ in range(self.dy)] for _ in range(self.dx)]
+
         
         self.densite = 0.8
         

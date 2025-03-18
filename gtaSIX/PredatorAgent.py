@@ -50,4 +50,5 @@ class PredatorAgent(Agent):
             return
         self.chose_dir()
         self.move()
+        self.w.agentDirMap[self.x][self.y]=self.dir
         
