@@ -25,7 +25,9 @@ class Camera:
         aV,bV=vecMouv
         a+=aV
         b+=bV
-        self.setPos((min(max(0,self.world.dx-self.viewWidth), a),min(max(0,self.world.dy-self.viewHeight), b)))
+        a = max(0, min(a, self.world.dx - self.viewWidth))
+        b = max(0, min(b, self.world.dy - self.viewHeight))
+        self.setPos((a,b))
 
     def setPos(self,pos):
         self.pos=pos
@@ -74,8 +76,10 @@ class Game:
         tileTotalWidth = tileTotalWidthOriginal * self.camera.zoom # width of tile image, as stored in memory
         tileTotalHeight = tileTotalHeightOriginal * self.camera.zoom # height of tile image, as stored in memory
         tileVisibleHeight = tileVisibleHeightOriginal * self.camera.zoom # height "visible" part of the image, as stored in memory
-        heightMultiplier = tileTotalHeight/6 # should be less than (or equal to) tileTotalHeight
+        heightMultiplier = tileTotalHeight/10 # should be less than (or equal to) tileTotalHeight
         self.loadAll()
+
+
 
     def render(self):
         global assombrir
@@ -120,20 +124,12 @@ class Game:
                 start_x, end_x, step_x = self.camera.viewHeight - 1, -1, -1
                 start_y, end_y, step_y = 0, self.camera.viewHeight, 1
 
-        # Mettre en cache les propriétés fréquemment accédées
         view_width = self.camera.viewWidth
         view_height = self.camera.viewHeight
         world_width = self.world.dx
         world_height = self.world.dy
         camera_pos_x, camera_pos_y = self.camera.pos
 
-        # Ajuster la position de la caméra en fonction de la rotation
-        if self.camera.dir == 1:  # Est
-            camera_pos_x, camera_pos_y = camera_pos_y, world_width - camera_pos_x - 1
-        elif self.camera.dir == 2:  # Sud
-            camera_pos_x, camera_pos_y = world_width - camera_pos_x - 1, world_height - camera_pos_y - 1
-        elif self.camera.dir == 3:  # Ouest
-            camera_pos_x, camera_pos_y = world_height - camera_pos_y - 1, camera_pos_x
 
         # Itérer sur les tuiles dans la fenêtre de vue
         for x in range(start_x, end_x, step_x):
@@ -143,7 +139,7 @@ class Game:
                 yTile = (camera_pos_y + y) % world_height
 
                 # Récupérer la hauteur de la tuile depuis la carte de hauteur
-                height = self.world.heightMap[yTile][xTile] * heightMultiplier
+                height = self.world.terrain.heightMap[yTile][xTile] * heightMultiplier
 
                 # Calculer les coordonnées d'écran pour rendre la tuile
                 if step_x > 0:
@@ -157,16 +153,22 @@ class Game:
                     y_mult = view_height - 1 - y
 
                 xScreen = 0.5 * self.screenWidth + x_mult * tileTotalWidth / 2 - y_mult * tileTotalWidth / 2
-                yScreen = y_mult * tileVisibleHeight / 2 + x_mult * tileVisibleHeight / 2 - height
+                yScreen = y_mult * tileVisibleHeight / 2 + x_mult * tileVisibleHeight / 2 -height
                         
                 if self.world.forest.forest[yTile][xTile] >0:
-                    self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][(self.camera.dir+self.world.forest.forestDir[yTile][xTile])%4],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
+                    self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][(self.camera.dir+self.world.forest.forestDir[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*5))
                 
                 if self.world.agentMap[yTile][xTile]>0:
-                    self.screen.blit(self.agentDirArr[self.world.agentMap[yTile][xTile]][(self.camera.dir+self.world.agentDirMap[yTile][xTile])%4],(xScreen-self.camera.viewWidth/3,yScreen-(self.world.heightMap[yTile][xTile]+1)*2.5*heightMultiplier))
+                    self.screen.blit(self.agentDirArr[self.world.agentMap[yTile][xTile]][(self.camera.dir+self.world.agentDirMap[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*5))
 
+                if self.world.terrain.terrainMap[yTile][xTile]>0:
 
-                self.screen.blit( self.tyleDirArr[ self.world.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen)) # display terrain
+                    h=self.world.terrain.heightMap[yTile][xTile]-self.world.terrain.heightMap[yTile][xTile]%3
+                    
+                    while h>=0:
+                        self.screen.blit(self.tyleDirArr[ self.world.terrain.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen+h*heightMultiplier)) # display terrain
+                        h=h-3
+                        
 
         if self.world.meteo.state==1:
             for _ in range(100):
@@ -180,10 +182,6 @@ class Game:
                 x = random()*self.screenWidth
                 y = random()*self.screenWidth
                 pygame.draw.line(self.screen, (255, 255,255), (x, y), (x+(int)(random()*5)+2, y + 10))
-        s = pygame.Surface((self.screenWidth,self.screenHeight))  # the size of your rect
-
-        # overkill - can be optimized. (most sprites are already "naturally" overwritten)
-
         return
 
     def loadImage(self,path):
@@ -208,8 +206,18 @@ class Game:
             self.objectDirArr[typeID][1]= self.loadImage(pathE)
             self.objectDirArr[typeID][2]= self.loadImage(pathS)
             self.objectDirArr[typeID][3]= self.loadImage(pathO)
+
+           
     def loadAll(self):
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_W.png',0,0)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_W.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_W.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_W.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_block_W.png',0,1)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dirt_center_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dirt_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dirt_center_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dirt_center_W.png',0,2)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/grass_center_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/grass_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/grass_center_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/grass_center_W.png',0,3)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_dark_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_dark_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_dark_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_dark_block_E.png',0,4)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/water_dark_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_dark_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_dark_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_dark_center_E.png',0,5)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/rock_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rock_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rock_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rock_N.png',0,6)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_swamp_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_swamp_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_swamp_block_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/grass_swamp_block_E.png',0,7)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/water_swamp_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_swamp_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_swamp_center_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/water_swamp_center_E.png',0,8)
+
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_W.png',2,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_W.png',2,2)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dome_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_W.png',2,3)

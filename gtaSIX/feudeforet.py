@@ -22,13 +22,8 @@ class Forest:
         self.forestDir = [[(int)(random()*4) for _ in range(self.dy)] for _ in range(self.dx)]
 
         
-        self.densite = 0.8
+        self.densite = 0.6
         
-        # Peupler la forêt
-        for x in range(self.dx):
-            for y in range(self.dy):
-                if self.densite >= random():
-                    self.forest[x][y] = self.healthyTree
         
         # Liste des cases à shuffle
         self.listeCase = [[0, 0] for _ in range(self.dx * self.dy)]
@@ -65,7 +60,7 @@ class Forest:
             y = self.listeCase[j][1]
             if self.forest[x][y] == 0:
                 if random()<=self.pSpawn:
-                    self.forest[x][y]=1
+                    self.forest[x][y]=0
                 else:
                     self.forest[x][y] = 0
 

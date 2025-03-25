@@ -5,8 +5,10 @@ from random import *
 import math
 import time
 
+from bibAll import *
 from feudeforet import Forest
 from meteo import*
+from Terrain import *
 
 #Dimensions du monde
 
@@ -15,18 +17,19 @@ worldHeight = 100
 altMax = 100
 
 class World:
-    def __init__(self,dx,dy):
+    def __init__(self,dx,dy,seed1,nbBiome=4,tailleMin=10):
+        seed(seed1)
         self.dx=dx
         self.dy=dy
-        self.heightMap = [x[:] for x in [[0] * dx] * dy]
-        self.terrainMap = [x[:] for x in [[0] * dx] * dy]
         self.agentMap = [x[:] for x in [[0] * dx] * dy]
         self.agentDirMap=[x[:] for x in [[0] * dx] * dy]
         self.agentList=[]
         self.preyList=[]
         self.predatorList=[]
         self.forest: Forest=Forest(self,dx,dy)
+        self.terrain=Terrain(self,nbBiome,tailleMin)
         self.meteo = Meteo(self)
+        
 
     def addPrey(self,prey):
         self.preyList.append(prey)

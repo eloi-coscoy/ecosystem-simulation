@@ -6,15 +6,16 @@ from renderer import *
 from PreyAgent import *
 from PredatorAgent import *
 
-world=World(40,40)
-camera=Camera(world,dir=2,viewHeight=40,viewWidth=40)
-game=Game(camera,screenWidth=900,screenHeight=600)
+world=World(50,50,129042,nbBiome=12,tailleMin=15)
+camera=Camera(world,viewHeight=50,viewWidth=50,zoom=0.2,dir=3)
+game=Game(camera,screenWidth=1000,screenHeight=700)
 
 world.addPrey(PreyAgent(19,19,world))
 
 world.addPredator(PredatorAgent(20,20,world))
 
-world.heightMap[0][0]=3
 game.init()
 while True:
     game.stepGame()
+
+

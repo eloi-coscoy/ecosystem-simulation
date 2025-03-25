@@ -2,6 +2,8 @@ from agent import Agent
 from random import *
 from bibAll import *
 
+visionPrey= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(-1, 0),(-2, 0),(-1, -1),(-2, -1),(1, 1),(2, 1),(-1, 1),(0, 1),(0, -1),(-1, -1)]]
+
 class PreyAgent(Agent):
     def __init__(self,x,y,w):
         super().__init__(x,y,w,1)
@@ -9,7 +11,7 @@ class PreyAgent(Agent):
         self.p_dep=0.80
         self.dir=0
         self.w.agentMap[x][y]=1
-        self.vision = [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(-1, 0),(-2, 0),(-1, -1),(-2, -1),(1, 1),(2, 1),(-1, 1),(0, 1),(0, -1),(-1, -1)]]
+       
 
 
     def move(self):
@@ -32,15 +34,15 @@ class PreyAgent(Agent):
         else:
             mult=1
 
-        for (x,y) in self.vision[self.dir%2]:
+        for (x,y) in visionPrey[self.dir%2]:
             trueX,trueY=x*mult+self.x,y*mult+self.y
 
             if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 2:
-                distFuite1,distFuite2,distFuite3,distFuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY))
-                if distFuite1 >= distFuite2 and distFuite1 >= distFuite3:
+                distFuite1,distFuite2,distFuite3,distFuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY)) #calcul des distances entre les blocs de fuite et le bloc danger
+                if distFuite1 >= distFuite2 and distFuite1 >= distFuite4:
                     self.dir = (self.dir+2)%4
                     return
-                elif distFuite2 >= distFuite1 and distFuite2 >= distFuite3:
+                elif distFuite2 >= distFuite1 and distFuite2 >= distFuite4:
                     self.dir = (self.dir+1)%4
                     return
                 else:
