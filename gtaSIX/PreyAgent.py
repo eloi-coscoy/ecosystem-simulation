@@ -10,6 +10,7 @@ class PreyAgent(Agent):
         self.p_repr=0.2
         self.p_dep=0.80
         self.dir=0
+        self.faim = 100
         self.w.agentMap[x][y]=1
        
 
@@ -26,7 +27,12 @@ class PreyAgent(Agent):
             case 3:
                 self.x=max(self.x-1,0)
         self.w.agentMap[self.x][self.y]=1
+        self.faim -= 2
 
+    def starve(self):
+        if self.faim <= 0:
+            self.alive = False
+            self.w.agentMap[self.x][self.y] = 0
 
     def fuite(self):
         if self.dir>=2:
