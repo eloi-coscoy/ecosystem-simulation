@@ -12,6 +12,25 @@ class PreyAgent(Agent):
         self.dir=0
         self.faim = 100
         self.w.agentMap[x][y]=1
+    
+    def premove(self):
+        newx,newy = 0,0
+        match self.dir:
+            case 0:
+                newy=max(self.y-1,0)
+            case 1:
+                newx=min(self.x+1,self.w.dx-1)
+            case 2:
+                newy=min(self.y+1,self.w.dy-1)
+            case 3:
+                newx=max(self.x-1,0)
+        next = self.w.forest.forest[newx][newy]
+        if next == 2 or next == 3 or self.w.terrain.objectMap[newx][newy] == 5:
+            self.dir = (self.dir + 1)%4
+            if random() >= 0.75:
+                return False
+            return self.premove()
+        return True 
        
     def move(self):
         self.w.agentMap[self.x][self.y]=0
@@ -69,6 +88,10 @@ class PreyAgent(Agent):
 
         if random() < self.p_dep:
             return
+        
+        if not self.premove():
+            return
+        self.move()
 
         self.fuite()
         
