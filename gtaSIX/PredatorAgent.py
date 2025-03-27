@@ -71,7 +71,7 @@ class PredatorAgent(Agent):
         for (x,y) in visionPred[self.dir%2]:
             trueX,trueY=x*mult+self.x,y*mult+self.y
 
-            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1:
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1 or self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 3:
                 distPoursuite1,distPoursuite2,distPoursuite3,distPoursuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY)) #behind,right,forward,left
 
                 if distPoursuite4 <= distPoursuite2 and distPoursuite4 <= distPoursuite3:

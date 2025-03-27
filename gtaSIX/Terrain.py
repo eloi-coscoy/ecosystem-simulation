@@ -176,6 +176,8 @@ class Terrain:
         if random() <= 0.1:
             self.world.forest.forest[x][y]=1
         self.heightMap[x][y]*=0.7
+        #if random() <= 0.5 and self.world.forest.forest[x][y] == 0:
+            #self.objectMap[x][y] = 6
 
     def spawn_foret(self,x,y):
         self.terrainMap[x][y]=4 #dark grass

@@ -9,6 +9,7 @@ class Agent(ABC): #Basic Agent Class
         self.alive=True
         self.w : World=w
         self.type=type
+        self.force = 0
     @abstractmethod
     def step(self):
         pass
