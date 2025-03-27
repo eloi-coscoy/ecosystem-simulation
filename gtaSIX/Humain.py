@@ -12,6 +12,11 @@ class Humain(Agent): #AgentID = 3
         self.faim = 100
         self.role = 0
         self.nourriture = 0
+        self.age = 0
+        self.init()
+
+    def init(self):
+        self.tribu = Tribu(self)
         
     def starve(self):
         if self.faim <= 0:
@@ -126,5 +131,17 @@ class Humain(Agent): #AgentID = 3
     def step(self):
         if(not self.alive):
            return
+        self.age += 1
+        match self.tribu.level:
+            case 0:
+                self.poursuite()
+                if not self.premove():
+                    return
         
+                self.move()
+
+                self.faim -= 1
+                self.starve()
+                self.w.agentDirMap[self.x][self.y]=self.dir
+                
         
