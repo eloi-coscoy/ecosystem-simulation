@@ -28,12 +28,14 @@ class Terrain:
         self.peakMapD = generate_perlin_noise_2d((self.world.dx,self.world.dy),10,1,11)
         self.lakeMap =[x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.swampMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
+        self.snowMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
+        self.objectMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
 
         self.terrainMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.init(nbBiome,tailleMin)
     
     def init(self,nbBiome,tailleMin):
-        swampnoise = generate_perlin_noise_2d((self.world.dx,self.world.dy),10,0,1,lac=30,pers=0.9)
+        swampnoise = generate_perlin_noise_2d((self.world.dx,self.world.dy),4,0,1,lac=1,pers=0.9)
         for y in range(self.world.dy):
             for x in range(self.world.dx):
                 if swampnoise[y][x]>=0.6:
@@ -165,6 +167,9 @@ class Terrain:
             for y in range(self.world.dy):
                 if self.biome_map[x][y]==6:
                     self.heightMap[x][y]=0
+                if self.terrainMap[x][y]==8:
+                    self.heightMap[x][y]=4
+
 
     def spawn_plaine(self,x,y):
         self.terrainMap[x][y]=1 #grass
@@ -186,6 +191,8 @@ class Terrain:
     def spawn_desert(self,x,y):
         self.terrainMap[x][y]=2 #red rock
         self.heightMap[x][y]*=0.5
+        if random() >= 0.99:
+            self.objectMap[x][y]=5
 
     def spawn_beach(self,x,y):
         self.terrainMap[x][y]=3 #sand
@@ -202,6 +209,7 @@ class Terrain:
 
     def spawn_swamp(self,x,y):
         if self.swampMap[x][y]==1:
+            self.heightMap[x][y]=4
             self.terrainMap[x][y]=8 #swamp water
         else:
             self.terrainMap[x][y]=7 #dark swamp grass

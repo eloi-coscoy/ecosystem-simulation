@@ -2,7 +2,7 @@ import sys
 import datetime
 from random import *
 from world import *
-
+from PredatorAgent import *
 import pygame
 from pygame.locals import *
 
@@ -131,6 +131,8 @@ class Game:
         camera_pos_x, camera_pos_y = self.camera.pos
 
 
+        #debugging
+
         # Itérer sur les tuiles dans la fenêtre de vue
         for x in range(start_x, end_x, step_x):
             for y in range(start_y, end_y, step_y):
@@ -155,11 +157,7 @@ class Game:
                 xScreen = 0.5 * self.screenWidth + x_mult * tileTotalWidth / 2 - y_mult * tileTotalWidth / 2
                 yScreen = y_mult * tileVisibleHeight / 2 + x_mult * tileVisibleHeight / 2 -height
                         
-                if self.world.forest.forest[yTile][xTile] >0:
-                    self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][(self.camera.dir+self.world.forest.forestDir[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*5))
-                
-                if self.world.agentMap[yTile][xTile]>0:
-                    self.screen.blit(self.agentDirArr[self.world.agentMap[yTile][xTile]][(self.camera.dir+self.world.agentDirMap[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*5))
+              
 
                 if self.world.terrain.terrainMap[yTile][xTile]>0:
 
@@ -168,7 +166,21 @@ class Game:
                     while h>=0:
                         self.screen.blit(self.tyleDirArr[ self.world.terrain.terrainMap[yTile][xTile] ][self.camera.dir] , (xScreen, yScreen+h*heightMultiplier)) # display terrain
                         h=h-3
-                        
+
+
+                if self.world.terrain.snowMap[yTile][xTile]>0:
+                    h=self.screen.blit(self.objectDirArr[4][self.camera.dir] , (xScreen, yScreen-3.2*heightMultiplier)) # display terrain
+                
+                if self.world.terrain.objectMap[yTile][xTile]>0:
+                    h=self.screen.blit(self.objectDirArr[self.world.terrain.objectMap[yTile][xTile]][self.camera.dir] , (xScreen, yScreen-3.2*heightMultiplier)) # display terrain
+
+                if self.world.forest.forest[yTile][xTile] >0:
+                    self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][(self.camera.dir+self.world.forest.forestDir[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*4))
+                
+                if self.world.agentMap[yTile][xTile]>0:
+                    self.screen.blit(self.agentDirArr[self.world.agentMap[yTile][xTile]][(self.camera.dir+self.world.agentDirMap[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*3.2))
+
+               
 
         if self.world.meteo.state==1:
             for _ in range(100):
@@ -221,6 +233,9 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/tree_pine_W.png',2,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/structure_arch_W.png',2,2)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dome_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_W.png',2,3)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png',2,4)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_W.png',2,5)
+    
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_W.png',1,2)
     def stepGame(self):

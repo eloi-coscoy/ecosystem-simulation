@@ -2,7 +2,7 @@ from math import *
 import noise
 import numpy as np
 
-def generate_perlin_noise_2d(shape, res, min_alt, max_alt,pers=0.4,oct=6,lac=2.):
+def generate_perlin_noise_2d(shape, res, min_alt, max_alt,pers=0.4,oct=6,lac=2.,repeat=1024):
     def scale(x, min_val, max_val, a, b):
         return (b - a) * ((x - min_val) / (max_val - min_val)) + a
 
@@ -14,8 +14,8 @@ def generate_perlin_noise_2d(shape, res, min_alt, max_alt,pers=0.4,oct=6,lac=2.)
                                             octaves=oct,
                                             persistence=pers,
                                             lacunarity=lac,
-                                            repeatx=1024,
-                                            repeaty=1024,
+                                            repeatx=repeat,
+                                            repeaty=repeat,
                                             base=0)
 
     # Échelle les valeurs de bruit entre min_alt et max_alt

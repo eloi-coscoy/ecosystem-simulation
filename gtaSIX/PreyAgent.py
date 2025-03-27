@@ -13,8 +13,6 @@ class PreyAgent(Agent):
         self.faim = 100
         self.w.agentMap[x][y]=1
        
-
-
     def move(self):
         self.w.agentMap[self.x][self.y]=0
         match self.dir:
@@ -27,7 +25,6 @@ class PreyAgent(Agent):
             case 3:
                 self.x=max(self.x-1,0)
         self.w.agentMap[self.x][self.y]=1
-        self.faim -= 2
 
     def starve(self):
         if self.faim <= 0:
@@ -46,16 +43,19 @@ class PreyAgent(Agent):
             if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 2:
                 distFuite1,distFuite2,distFuite3,distFuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY)) #calcul des distances entre les blocs de fuite et le bloc danger
                 if distFuite1 >= distFuite2 and distFuite1 >= distFuite4:
-                    self.dir = (self.dir+2)%4
+                    # Turn around
+                    self.dir = (self.dir + 2) % 4
                     return
                 elif distFuite2 >= distFuite1 and distFuite2 >= distFuite4:
-                    self.dir = (self.dir+1)%4
+                    # Turn right
+                    self.dir = (self.dir + 1) % 4
                     return
                 else:
-                    self.dir = (self.dir+3)%4
+                    # Turn left
+                    self.dir = (self.dir + 3) % 4
                     return
 
-        self.dir = (int)(random()*4)
+        self.dir =  randint(0, 3)
 
     def repr(self):
         if random() < self.p_repr :
@@ -71,7 +71,8 @@ class PreyAgent(Agent):
             return
 
         self.fuite()
-        self.move()
+        
+        self.faim -= 2
         self.w.agentDirMap[self.x][self.y]=self.dir
 
         

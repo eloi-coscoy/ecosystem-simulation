@@ -1,5 +1,11 @@
 from agent import Agent
 from random import *
+from bibAll import *
+
+
+visionPred= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(2, 1), (2, 0), (2, -1), (1, 1), (1, 1), (1, 0), (1, -1), (0, 1), (0, -1), (-1, 1), (-1, -1)]
+]
+
 
 class PredatorAgent(Agent):
     def __init__(self,x,y,w):
@@ -9,7 +15,6 @@ class PredatorAgent(Agent):
         self.p_dep=0.80
         self.dir=0
         self.w.agentMap[x][y]=2
-        self.vision = [(0,-1),(0,-2),(0,-3),(0,-4),(1,-2),(1,-3),(1,-4),(-1,-2),(-1,-3),(-1,-4)]
 
     def move(self):
         self.w.agentMap[self.x][self.y]=0
@@ -24,8 +29,6 @@ class PredatorAgent(Agent):
                 self.x=max(self.x-1,0)
         if self.w.agentMap[self.x][self.y] == 1:
             self.manger()
-        else: 
-            self.faim -= 5
         self.w.agentMap[self.x][self.y] = 2
         
 
@@ -40,17 +43,33 @@ class PredatorAgent(Agent):
             self.alive = False
             self.w.agentMap[self.x][self.y] = 0
     
-    def chose_dir(self):
-        if self.w.agentMap[self.x][max(self.y-1,0)]==1:
-            self.dir=0
-        elif self.w.agentMap[min(self.x+1,self.w.dx-1)][self.y]==1:
-            self.dir=1
-        elif self.w.agentMap[max(self.x-1,0)][self.y]==1:
-            self.dir=2
-        elif  self.w.agentMap[self.x][min(self.y+1,self.w.dy-1)]==1:
-            self.dir=3
+    def poursuite(self):
+        if self.dir>=2:
+            mult=-1
         else:
-            self.dir=(int)(random()*4)
+            mult=1
+
+        for (x,y) in visionPred[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1:
+                distPoursuite1,distPoursuite2,distPoursuite3,distPoursuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY)) #behind,right,forward,left
+
+                if distPoursuite4 <= distPoursuite2 and distPoursuite4 <= distPoursuite3:
+                    # Maintain current direction
+                     return  
+                elif distPoursuite2 <= distPoursuite4 and distPoursuite2 <= distPoursuite3:
+                    # Turn right
+                    self.dir = (self.dir + 3) % 4
+                    return
+                else:
+                    # Turn left
+                    self.dir = (self.dir + 1) % 4
+                    return
+
+        if random()>=0.9:
+            self.dir =  randint(0, 3)
+
 
 
     def repr(self):
@@ -65,7 +84,9 @@ class PredatorAgent(Agent):
 
         if random() < self.p_dep:
             return
-        self.chose_dir()
+        self.poursuite()
         self.move()
+
+        self.faim -= 1
         self.starve()
-        
+        self.w.agentDirMap[self.x][self.y]=self.dir
