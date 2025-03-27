@@ -20,6 +20,8 @@ class Forest:
         
         self.forest = [[0 for _ in range(self.dy)] for _ in range(self.dx)]
         self.forestDir = [[(int)(random()*4) for _ in range(self.dy)] for _ in range(self.dx)]
+        self.fruit = [[0 for _ in range(self.dy)] for _ in range(self.dx)]
+
 
         
         self.densite = 0.6
@@ -58,6 +60,8 @@ class Forest:
         for j in range(len(self.listeCase)):
             x = self.listeCase[j][0]
             y = self.listeCase[j][1]
+            if self.forest[x][y] == 1 and random()<0.01:
+                self.fruit[x][y] = min(self.fruit[x][y] + 1,5)
             if self.forest[x][y] == 0:
                 if random()<=self.pSpawn:
                     self.forest[x][y]=0
