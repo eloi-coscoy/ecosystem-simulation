@@ -6,7 +6,7 @@ from renderer import *
 from PreyAgent import *
 from PredatorAgent import *
 
-world=World(100,100,875292726,nbBiome=12,tailleMin=15)
+world=World(100,100,875290726,nbBiome=12,tailleMin=15)
 camera=Camera(world,viewHeight=100,viewWidth=100,zoom=0.1,dir=0)
 game=Game(camera,screenWidth=1000,screenHeight=700)
 

@@ -9,9 +9,14 @@ import time
 class Meteo :
     def __init__(self,world):
         # 0:soleil ; 1:pluie ; 2:neige
+
+
         self.state = 0
         self.world = world 
 
+        self.meteoMap=[x[:] for x in [[0] * self.world.dx] * self.world.dy]
+        self.tempMap=[x[:] for x in [[0] * self.world.dx] * self.world.dy]
+        self.humMap=[x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.targetTemp = 10
         self.targetHum = 0
         self.dureeState = 0
