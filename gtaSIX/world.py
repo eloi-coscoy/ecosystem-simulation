@@ -46,4 +46,12 @@ class World:
         if random()>0.9:
             self.forest.step()
         self.meteo.step()
+        for i,agent in enumerate(self.preyList) :
+            if not agent.alive :
+                agentList.pop(i)
+        for i,agent in enumerate(self.preyList) :
+            if not agent.alive :
+                agentList.pop(i)
+                
+
     

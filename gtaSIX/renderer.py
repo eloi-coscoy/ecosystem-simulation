@@ -172,7 +172,7 @@ class Game:
                     h=self.screen.blit(self.objectDirArr[4][self.camera.dir] , (xScreen, yScreen-3.2*heightMultiplier)) # display terrain
                 
                 if self.world.terrain.objectMap[yTile][xTile]>0:
-                    h=self.screen.blit(self.objectDirArr[self.world.terrain.objectMap[yTile][xTile]][self.camera.dir] , (xScreen, yScreen-3.2*heightMultiplier)) # display terrain
+                    h=self.screen.blit(self.objectDirArr[self.world.terrain.objectMap[yTile][xTile]][(self.camera.dir+self.world.terrain.objectMapDir[yTile][xTile])%4] , (xScreen, yScreen-3.2*heightMultiplier)) # display terrain
 
                 if self.world.forest.forest[yTile][xTile] >0:
                     self.screen.blit(self.objectDirArr[min(self.world.forest.forest[yTile][xTile],3)][(self.camera.dir+self.world.forest.forestDir[yTile][xTile])%4],(xScreen,yScreen-heightMultiplier*4))
@@ -235,9 +235,9 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/dome_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/dome_W.png',2,3)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/snow_low_N.png',2,4)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_W.png',2,5)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_W.png',2,6) 
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,7)
 
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_W.png',2,6)
-    
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_W.png',1,2)
     def stepGame(self):

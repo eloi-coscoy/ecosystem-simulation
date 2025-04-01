@@ -30,6 +30,7 @@ class Terrain:
         self.swampMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.snowMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.objectMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
+        self.objectMapDir = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
 
         self.terrainMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.init(nbBiome,tailleMin)
@@ -195,10 +196,14 @@ class Terrain:
         self.heightMap[x][y]*=0.5
         if random() >= 0.99:
             self.objectMap[x][y]=5
+            self.objectMapDir[x][y]=randint(0,3)
 
     def spawn_beach(self,x,y):
         self.terrainMap[x][y]=3 #sand
         self.heightMap[x][y]*=0.1
+        if random() >= 0.97:
+            self.objectMap[x][y]=7
+            self.objectMapDir[x][y]=randint(0,3)
 
     def spawn_mountain(self,x,y):
         if self.peakMapD[x][y]/10>0.55:

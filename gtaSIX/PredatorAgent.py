@@ -17,7 +17,7 @@ class PredatorAgent(Agent):
         self.w.agentMap[x][y]=2
 
     def premove(self):
-        newx,newy = 0,0
+        newx,newy = self.x,self.y
         match self.dir:
             case 0:
                 newy=max(self.y-1,0)
@@ -27,8 +27,9 @@ class PredatorAgent(Agent):
                 newy=min(self.y+1,self.w.dy-1)
             case 3:
                 newx=max(self.x-1,0)
+
         next = self.w.forest.forest[newx][newy]
-        if next == 2 or next == 3 or self.w.terrain.objectMap[newx][newy] == 5:
+        if next in [2,3] or self.w.terrain.objectMap[newx][newy] in [5,2] or self.w.terrain.terrainMap[newx][newy] in [5,8]:
             self.dir = (self.dir + 1)%4
             if random() >= 0.75:
                 return False
@@ -86,8 +87,7 @@ class PredatorAgent(Agent):
                     self.dir = (self.dir + 1) % 4
                     return
 
-        if random()>=0.9:
-            self.dir =  randint(0, 3)
+        self.dir =  randint(0, 3)
 
 
 
