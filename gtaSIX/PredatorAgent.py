@@ -8,12 +8,13 @@ visionPred= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1
 
 
 class PredatorAgent(Agent):
-    def __init__(self,x,y,w):
-        super().__init__(x,y,w,2)
-        self.p_repr=0.2
-        self.faim = 100
+    def __init__(self,x,y,w,par=None):
+        super().__init__(x,y,w,2,parent=par)
+        self.p_repr=0.005
         self.p_dep=0.80
+        self.hunger=5
         self.dir=0
+        self.energie = 100
         self.w.agentMap[x][y]=2
 
     def premove(self):
@@ -29,7 +30,7 @@ class PredatorAgent(Agent):
                 newx=max(self.x-1,0)
 
         next = self.w.forest.forest[newx][newy]
-        if next in [2,3] or self.w.terrain.objectMap[newx][newy] in [5,2] or self.w.terrain.terrainMap[newx][newy] in [5,8]:
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2] or self.w.terrain.terrainMap[newx][newy] in [5,8] or  self.w.agentMap[newx][newy] not in [0,1,3]:
             self.dir = (self.dir + 1)%4
             if random() >= 0.75:
                 return False
@@ -49,17 +50,23 @@ class PredatorAgent(Agent):
                 self.x=max(self.x-1,0)
         if self.w.agentMap[self.x][self.y] == 1:
             self.manger()
+        if self.w.agentMap[self.x][self.y] == 1:
+            self.bagarre()
         self.w.agentMap[self.x][self.y] = 2
         
+    def bagarre(self):
+        for human in self.w.humanList:
+            if human.x == self.x and human.y == self.y:
+                human.chasser_pred()
 
     def manger(self):
         for prey in self.w.preyList:
             if prey.x == self.x and prey.y == self.y:
                 prey.alive = False
-        self.faim = min(self.faim+50,100)
+        self.energie = min(self.energie+50,100)
     
     def starve(self):
-        if self.faim <= 0:
+        if self.energie <= 0:
             self.alive = False
             self.w.agentMap[self.x][self.y] = 0
     
@@ -73,19 +80,7 @@ class PredatorAgent(Agent):
             trueX,trueY=x*mult+self.x,y*mult+self.y
 
             if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1 or self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 3:
-                distPoursuite1,distPoursuite2,distPoursuite3,distPoursuite4=dist_quatre_cases((self.x,self.y),self.dir,(trueX,trueY)) #behind,right,forward,left
-
-                if distPoursuite4 <= distPoursuite2 and distPoursuite4 <= distPoursuite3:
-                    # Maintain current direction
-                     return  
-                elif distPoursuite2 <= distPoursuite4 and distPoursuite2 <= distPoursuite3:
-                    # Turn right
-                    self.dir = (self.dir + 3) % 4
-                    return
-                else:
-                    # Turn left
-                    self.dir = (self.dir + 1) % 4
-                    return
+                self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
 
         self.dir =  randint(0, 3)
 
@@ -93,7 +88,22 @@ class PredatorAgent(Agent):
 
     def repr(self):
         if random() < self.p_repr :
-            return
+            dir=[
+                (self.x, self.y - 1),  # Case au-dessus
+                (self.x, self.y + 1),  # Case en dessous
+                (self.x - 1, self.y),  # Case à gauches
+                (self.x + 1, self.y)   # Case à droite
+            ]
+            shuffle(dir)
+            found=False
+            for x,y in dir:
+                if not (self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                    found=True
+                    break
+            if found:
+                self.w.addPredator(PredatorAgent(x,y,self.w,self))
+                self.energie-=10
+
 
     def step(self):
         if(not self.alive):
@@ -101,14 +111,14 @@ class PredatorAgent(Agent):
         
         self.repr()
 
-        if random() < self.p_dep:
-            return
-        self.poursuite()
-        if not self.premove():
-            return
-        
-        self.move()
+        if random() > self.p_dep:            
+            self.poursuite()
 
-        self.faim -= 1
+            if self.premove():
+                self.move()
+                if not self.alive:
+                    return
+                self.energie -= self.hunger
+            
         self.starve()
         self.w.agentDirMap[self.x][self.y]=self.dir

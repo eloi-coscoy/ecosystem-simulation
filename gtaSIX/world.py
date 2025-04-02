@@ -26,6 +26,7 @@ class World:
         self.agentList=[]
         self.preyList=[]
         self.predatorList=[]
+        self.humanList=[]
         self.forest: Forest=Forest(self,dx,dy)
         self.terrain=Terrain(self,nbBiome,tailleMin)
         self.meteo = Meteo(self)
@@ -39,6 +40,10 @@ class World:
         self.predatorList.append(predator)
         self.agentList.append(predator)
 
+    def addHuman(self,human):
+        self.humanList.append(human)
+        self.agentList.append(human)
+
     def step(self, it):
         self.agentDirMap=[x[:] for x in [[0] * self.dx] * self.dy]
         for agent in self.agentList:
@@ -46,12 +51,14 @@ class World:
         if random()>0.9:
             self.forest.step()
         self.meteo.step()
-        for i,agent in enumerate(self.preyList) :
-            if not agent.alive :
-                agentList.pop(i)
-        for i,agent in enumerate(self.preyList) :
-            if not agent.alive :
-                agentList.pop(i)
+
+        #clear the dead
+        self.agentList=[agent for agent in self.agentList if agent.alive]
+        self.predatorList=[agent for agent in self.predatorList if agent.alive]
+        self.preyList=[agent for agent in self.preyList if agent.alive]
+        self.humanList=[agent for agent in self.humanList if agent.alive]
+
+
                 
 
     

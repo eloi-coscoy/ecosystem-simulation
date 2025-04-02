@@ -238,8 +238,12 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_W.png',2,6) 
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,7)
 
+
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_W.png',1,2)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_S.png',"gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_W.png",1,3)
+    
+    
     def stepGame(self):
         self.render()
         self.world.step(self.it)
