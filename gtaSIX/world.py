@@ -4,6 +4,7 @@ import datetime
 from random import *
 import math
 import time
+from abc import ABC,abstractmethod
 
 from bibAll import *
 from feudeforet import Forest
@@ -12,12 +13,9 @@ from Terrain import *
 
 #Dimensions du monde
 
-worldWidth = 100
-worldHeight = 100
-altMax = 100
 
 class World:
-    def __init__(self,dx,dy,seed1,nbBiome=4,tailleMin=10):
+    def __init__(self,dx,dy,seed1,nbBiome=4,tailleMin=10,nombreSpawn=10):
         seed(seed1)
         self.dx=dx
         self.dy=dy
@@ -30,7 +28,45 @@ class World:
         self.forest: Forest=Forest(self,dx,dy)
         self.terrain=Terrain(self,nbBiome,tailleMin)
         self.meteo = Meteo(self)
+        self.nombreSpawn=nombreSpawn
+        self.spawn()
         
+
+    def spawn(self):
+        i=0
+        while(i<self.nombreSpawn):
+            catch=True
+            while catch:
+                x=randint(0,self.dx-1)
+                y=randint(0,self.dy-1)
+                if self.spawnable(x,y):
+                    self.addPredator(PredatorAgent(x,y,self))
+                    catch=False
+            i+=1
+        i=0
+        while(i<self.nombreSpawn):
+            catch=True
+            while catch:
+                x=randint(0,self.dx-1)
+                y=randint(0,self.dy-1)
+                if self.spawnable(x,y):
+                    self.addPrey(PreyAgent(x,y,self))
+                    catch=False
+            i+=1
+        i=0
+        while(i<self.nombreSpawn):
+            catch=True
+            while catch:
+                x=randint(0,self.dx-1)
+                y=randint(0,self.dy-1)
+                if self.spawnable(x,y):
+                    self.addHuman(Humain(x,y,self))
+                    catch=False
+            i+=1
+        
+
+    def spawnable(self,x,y):
+        return self.agentMap[x][y]==0 and self.terrain.objectMap[x][y]==0 and self.forest.forest[x][y]==0 and self.terrain.terrainMap not in [5,8]
 
     def addPrey(self,prey):
         self.preyList.append(prey)
@@ -59,6 +95,578 @@ class World:
         self.humanList=[agent for agent in self.humanList if agent.alive]
 
 
-                
+class Agent(ABC): #Basic Agent Class
+    def __init__(self, x, y, w, type, strength=60, swiftness=60, hotres=60, coldres=60, hungres=60, parent=None):
+        self.x = x
+        self.y = y
+        self.alive = True
+        self.w = w  # Assuming World is defined elsewhere
+        self.type = type
+
+        if parent:
+            # Initialize based on parent attributes
+            self.strength = max(0, min(parent.strength + randint(-5, 5), 100))
+            self.swiftness = max(0, min(parent.swiftness + randint(-5, 5), 100))
+            self.hotres = max(0, min(parent.hotres + randint(-5, 5), 100))
+            self.coldres = max(0, min(parent.coldres + randint(-5, 5), 100))
+            self.hungres = max(0, min(parent.hungres + randint(-5, 5), 100))
+        else:
+            # Initialize with provided or default values
+            self.strength = strength
+            self.swiftness = swiftness
+            self.hotres = hotres
+            self.coldres = coldres
+            self.hungres = hungres
+
+    @abstractmethod
+    def step(self):
+        pass
+
+    
+visionHum= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(2, 1), (2, 0), (2, -1), (1, 1), (1, 1), (1, 0), (1, -1), (0, 1), (0, -1), (-1, 1), (-1, -1)]
+]
+dirChanger=1
+
+id=0
+class Humain(Agent): #AgentID = 3
+    
+    def __init__(self,x,y,w,par=None):
+        global id
+        super().__init__(x,y,w,3,parent=par)
+        self.p_repr=0.2
+        self.p_dep=0.80
+        self.hunger=0
+        self.dir=0
+        self.energie = 100
+        self.w.agentMap[x][y]=3
+        id+=1
+        self.ID=id
+
+        self.init()
+
+    def init(self):
+        self.tribu = Tribu(self,self.w)
+        
+    def starve(self):
+        if self.energie <= 0:
+            self.alive = False
+            self.w.agentMap[self.x][self.y] = 0
+    
+    def premove(self):
+        global dirChanger
+        newx,newy = self.x,self.y
+        match self.dir:
+            case 0:
+                newy=max(self.y-1,0)
+            case 1:
+                newx=min(self.x+1,self.w.dx-1)
+            case 2:
+                newy=min(self.y+1,self.w.dy-1)
+            case 3:
+                newx=max(self.x-1,0)
+
+        next = self.w.forest.forest[newx][newy]
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,2]:
+            self.dir = (self.dir + dirChanger)%4
+            if random() >= 0.75:
+                dirChanger*=-1
+                return False
+            return self.premove()
+        return True 
+    
+    def move(self):
+        self.w.agentMap[self.x][self.y]=0
+        match self.dir:
+            case 0:
+                self.y=max(self.y-1,0)
+            case 1:
+                self.x=min(self.x+1,self.w.dx-1)
+            case 2:
+                self.y=min(self.y+1,self.w.dy-1)
+            case 3:
+                self.x=max(self.x-1,0)
+        if self.w.agentMap[self.x][self.y] == 1:
+            self.chasser_prey()
+        elif self.w.agentMap[self.x][self.y] == 2:
+            self.chasser_pred()
+        if not self.alive:
+            return
+        self.w.agentMap[self.x][self.y] = 3
+
+    def chasser_prey(self):
+        for prey in self.w.preyList:
+            if prey.x == self.x and prey.y == self.y:
+                prey.alive = False
+        self.energie = min(self.energie+50,100)
+
+    def poursuite(self):
+        if self.dir>=2:
+            mult=-1
+        else:
+            mult=1
+
+        for (x,y) in visionHum[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] in [1,2]:
+                self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+
+        comp=self.tribu.level
+        if comp in [1,2] and self.tribu.humanID == self.ID:
+            comp=0
+        match comp:
+            case 0:
+                if random()>=0.5:
+                    self.dir =  randint(0, 3)
+
+            case 1,2:
+                self.dir = chose_dir_follow((self.x,self.y),(self.tribu.x,self.tribu.y))
+            case 3:
+                self.dir=chose_dir_follow((self.x,self.y),(self.tribu.x,self.tribu.y))
+
+
+    def chasser_pred(self):
+        for pred in self.w.predatorList:
+            if pred.alive and pred.x == self.x and pred.y == self.y:
+                if min(self.strength,pred.strength)/max(self.strength,pred.strength) <= random():
+                    if self.strength >= pred.strength:
+                        pred.alive = False
+                        self.energie = min(self.energie+50,100)
+                    else:
+                        self.alive = False
+                        pred.energie = min(self.energie+25,100)
+                return
+
+
+    def cueillir(self):
+        if self.energie < 100:
+            directions = [
+                (max(self.x-1, 0), self.y),    # Case à gauche
+                (min(self.x+1, self.w.dx-1), self.y),  # Case à droite
+                (self.x, max(self.y-1, 0)),    # Case en haut
+                (self.x, min(self.y+1, self.w.dy-1))   # Case en bas
+            ]
+
+            for _ in range((100 - self.energie) // 10):
+                for dx, dy in directions:
+                    if self.w.forest.fruit[dx][dy] > 0:
+                        self.w.forest.fruit[dx][dy] -= 1
+                        self.energie = min(self.energie + 10, 100)
+                        if self.energie >= 100:
+                            return
+
+    def starve(self):
+        if self.energie <= 0:
+            self.alive = False
+            self.w.agentMap[self.x][self.y] = 0
+    
+
+    def absorbHuman(self):
+        directions = [
+                (max(self.x-1, 0), self.y),    # Case à gauche
+                (min(self.x+1, self.w.dx-1), self.y),  # Case à droite
+                (self.x, max(self.y-1, 0)),    # Case en haut
+                (self.x, min(self.y+1, self.w.dy-1)),   # Case en bas
+
+                (max(self.x-1, 0), max(self.y-1, 0)),    # Case à gauche
+                (min(self.x+1, self.w.dx-1), min(self.y+1, self.w.dy-1)),  # Case à droite
+                (max(self.x-1, 0), max(self.y-1, 0)),    # Case en haut
+                (min(self.x+1, self.w.dx-1), min(self.y+1, self.w.dy-1))   # Case en bas
+            ]
+        for x,y in directions:
+            if self.w.agentMap[x][y]==3:
+                for human in self.w.humanList:
+                    if human.x==x and human.y==y and human.tribu.ID != self.tribu.ID:
+                        if self.tribu.level < human.tribu.level:
+                            human.tribu.absorbe(self.tribu)
+                            return
+                        self.tribu.absorbe(human.tribu)
+                        return
+
+    def good_place(self):
+        placed=False
+        x,y=self.x,self.y
+        placed=True
+
+        if placed:
+            self.tribu.x=x
+            self.tribu.y=y
+            self.tribu.passage3()
+        return
+    
+    def step(self):
+        if(not self.alive):
+           return
+        self.tribu.step()
+        match self.tribu.level:
+            case 0:
+                if(not self.alive):
+                    return
+
+                self.absorbHuman()
+                self.cueillir()
+                if random() > self.p_dep:            
+                    self.poursuite()
+
+                    if self.premove():
+                        self.move()
+                        self.energie -= self.hunger
+                self.starve()
+                self.w.agentDirMap[self.x][self.y]=self.dir
+            case 1:
+                if(not self.alive):
+                    return
+
+                self.absorbHuman()
+                self.cueillir()
+                if random() > self.p_dep:            
+                    self.poursuite()
+                    if self.premove():
+                        self.move()
+                        self.energie -= self.hunger
+                self.starve()
+                self.w.agentDirMap[self.x][self.y]=self.dir
+            case 2:
+                if(not self.alive):
+                    return
+                self.good_place()
+                self.absorbHuman()
+                self.cueillir()
+                if random() > self.p_dep:            
+                    self.poursuite()
+                    if self.premove():
+                        self.move()
+                        self.energie -= self.hunger
+                self.starve()
+                self.w.agentDirMap[self.x][self.y]=self.dir
+            case 3:
+                if(not self.alive):
+                    return
+
+                self.absorbHuman()
+                self.cueillir()
+                if random() > self.p_dep:            
+                    self.poursuite()
+                    if self.premove():
+                        self.move()
+                        if(not self.alive):
+                            return
+                        self.energie -= self.hunger
+                self.starve()
+                self.w.agentDirMap[self.x][self.y]=self.dir
+
+
+
+visionPred= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(2, 1), (2, 0), (2, -1), (1, 1), (1, 1), (1, 0), (1, -1), (0, 1), (0, -1), (-1, 1), (-1, -1)]
+]
+dirChanger=1
+
+class PredatorAgent(Agent):
+    def __init__(self,x,y,w,par=None):
+        super().__init__(x,y,w,2,parent=par)
+        self.p_repr=0.005
+        self.p_dep=0.80
+        self.hunger=5
+        self.dir=0
+        self.energie = 100
+        self.w.agentMap[x][y]=2
+
+    def premove(self):
+        global dirChanger
+        newx,newy = self.x,self.y
+        match self.dir:
+            case 0:
+                newy=max(self.y-1,0)
+            case 1:
+                newx=min(self.x+1,self.w.dx-1)
+            case 2:
+                newy=min(self.y+1,self.w.dy-1)
+            case 3:
+                newx=max(self.x-1,0)
+
+        next = self.w.forest.forest[newx][newy]
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,3]:
+            self.dir = (self.dir + dirChanger)%4
+            if random() >= 0.75:
+                dirChanger*=-1
+                return False
+            return self.premove()
+        return True 
+            
+    def move(self):
+        self.w.agentMap[self.x][self.y]=0
+        match self.dir:
+            case 0:
+                self.y=max(self.y-1,0)
+            case 1:
+                self.x=min(self.x+1,self.w.dx-1)
+            case 2:
+                self.y=min(self.y+1,self.w.dy-1)
+            case 3:
+                self.x=max(self.x-1,0)
+        if self.w.agentMap[self.x][self.y] == 1:
+            self.manger()
+        if self.w.agentMap[self.x][self.y] == 3:
+            self.bagarre()
+        if self.alive:
+            self.w.agentMap[self.x][self.y] = 2
+        
+    def bagarre(self):
+        for human in self.w.humanList:
+            if human.x == self.x and human.y == self.y:
+                human.chasser_pred()
+
+    def manger(self):
+        for prey in self.w.preyList:
+            if prey.x == self.x and prey.y == self.y:
+                prey.alive = False
+        self.energie = min(self.energie+50,100)
+    
+    def starve(self):
+        if self.energie <= 0:
+            self.alive = False
+            self.w.agentMap[self.x][self.y] = 0
+    
+    def poursuite(self):
+        if self.dir>=2:
+            mult=-1
+        else:
+            mult=1
+
+        for (x,y) in visionPred[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1 or self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 3:
+                self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+
+        self.dir =  randint(0, 3)
+
+
+
+    def repr(self):
+        if random() < self.p_repr :
+            dir=[
+                (self.x, self.y - 1),  # Case au-dessus
+                (self.x, self.y + 1),  # Case en dessous
+                (self.x - 1, self.y),  # Case à gauches
+                (self.x + 1, self.y)   # Case à droite
+            ]
+            shuffle(dir)
+            found=False
+            for x,y in dir:
+                if not (self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                    found=True
+                    break
+            if found:
+                self.w.addPredator(PredatorAgent(x,y,self.w,self))
+                self.energie-=10
+
+
+    def step(self):
+        if(not self.alive):
+           return
+        
+        self.repr()
+
+        if random() > self.p_dep:            
+            self.poursuite()
+
+            if self.premove():
+                self.move()
+                if not self.alive:
+                    return
+                self.energie -= self.hunger
+            
+        self.starve()
+        self.w.agentDirMap[self.x][self.y]=self.dir
+
+
+visionPrey= [[(0,-1),(0,-2),(1,-1),(1,-2),(-1,-1),(-1,-2),(-1,1),(-1,0),(1,0),(1,1)],[(-1, 0),(-2, 0),(-1, -1),(-2, -1),(1, 1),(2, 1),(-1, 1),(0, 1),(0, -1),(-1, -1)]]
+dirChanger=1
+
+class PreyAgent(Agent):
+    def __init__(self,x,y,w,par=None):
+        super().__init__(x,y,w,1,parent=par)
+        self.p_repr=0.005
+        self.p_dep=0.80
+        self.hunger=5
+        self.dir=0
+        self.energie = 100
+        self.w.agentMap[x][y]=1
+    
+    def premove(self):
+        global dirChanger
+        newx,newy = self.x,self.y
+        match self.dir:
+            case 0:
+                newy=max(self.y-1,0)
+            case 1:
+                newx=min(self.x+1,self.w.dx-1)
+            case 2:
+                newy=min(self.y+1,self.w.dy-1)
+            case 3:
+                newx=max(self.x-1,0)
+
+        next = self.w.forest.forest[newx][newy]
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] !=0:
+            self.dir = (self.dir + dirChanger)%4
+            if random() >= 0.75:
+                dirChanger*=-1
+                return False
+            return self.premove()
+        return True 
+       
+    def move(self):
+        self.w.agentMap[self.x][self.y]=0
+        match self.dir:
+            case 0:
+                self.y=max(self.y-1,0)
+            case 1:
+                self.x=min(self.x+1,self.w.dx-1)
+            case 2:
+                self.y=min(self.y+1,self.w.dy-1)
+            case 3:
+                self.x=max(self.x-1,0)
+        self.w.agentMap[self.x][self.y] = 1
+
+    def starve(self):
+        if self.energie <= 0:
+            self.alive = False
+            self.w.agentMap[self.x][self.y] = 0
+
+    def fuite(self):
+        if self.dir>=2:
+            mult=-1
+        else:
+            mult=1
+
+        for (x,y) in visionPrey[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 2:
+                self.dir=(chose_dir_follow((self.x,self.y),(trueX,trueY))-2)%4
+
+        self.dir =  randint(0, 3)
+
+    def repr(self):
+        if random() < self.p_repr :
+            dir=[
+                (self.x, self.y - 1),  # Case au-dessus
+                (self.x, self.y + 1),  # Case en dessous
+                (self.x - 1, self.y),  # Case à gauches
+                (self.x + 1, self.y)   # Case à droite
+            ]
+            shuffle(dir)
+            found=False
+            for x,y in dir:
+                if not (self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                    found=True
+                    break
+            if found:
+                self.w.addPrey(PreyAgent(x,y,self.w,self))
+                self.energie-=10
+
+    def step(self):
+        if(not self.alive):
+           return
+        
+        self.repr()
+
+        if random() > self.p_dep:            
+            self.fuite()
+
+            if self.premove():
+                self.move()
+                self.energie -= self.hunger
+
+        self.starve()
+        self.w.agentDirMap[self.x][self.y]=self.dir
+
+        
+        
+idT=0
+class Tribu:
+    def __init__(self,Humain,w):
+        global idT
+        self.w=w
+        self.level = 0
+        self.humains=[Humain]
+        self.x = Humain.x
+        self.y = Humain.y
+        idT+=1
+        self.humanID=Humain.ID
+        self.ID=idT
+        self.foodStock=0
+        self.woodStock=0
+        self.foodNeed=0
+        self.woodNeed=0
+
+    def absorbe(self,Tribu):
+        for h in Tribu.humains:
+            self.humains.append(h)
+            h.tribu=self
+
+    def passage3(self):
+        self.level=3
+        self.w.terrain.objectMap[self.x][self.y]=8
+
+    def giveMission(self,human):
+        foodStock=self.foodStock
+        woodStock=self.woodStock
+
+        for h in self.humains:
+            if h.mission != None:
+                match h.mission.type:
+                    case 0:
+                        foodStock+=h.mission.obj
+                    case 1:
+                        woodStock+=h.mission.obj
+        if self.woodNeed>self.foodNeed: #mission bois
+            human.mission=Mision(1,20,human)
+        else: #mission food
+            human.mission=Mision(0,30,human)
+    
+    def takeDuty(self,mission):
+        match mission.type:
+            case 0:
+                self.foodStock+=mission.obj
+            case 1:
+                self.woodStock+=mission.obj
+
+
+    def step(self):
+        self.humanID=self.humains[0].ID
+
+        match self.level:
+            case 0:
+                self.x = self.humains[0].x
+                self.y = self.humains[0].y
+                if len(self.humains)>1:
+                    self.level=1
+            case 1:
+                self.x = self.humains[0].x
+                self.y = self.humains[0].y
+                if len(self.humains)>3:
+                    self.level=2
+            case 2:
+                self.x = self.humains[0].x
+                self.y = self.humains[0].y
+            
+
+class Mision:
+    def __init__(self,type,units,human):
+        self.type=type
+        self.obj=units
+        self.objnow=0
+        self.complete=False
+        self.human : Humain=human
+
+    def step(self):
+        match self.type:
+            case 0:
+                self.objnow=self.human.foodStock
+            case 1:
+                self.objnow=self.human.woodStock
+        self.complete = self.objnow >=self.obj
 
     

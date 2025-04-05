@@ -2,7 +2,6 @@ import sys
 import datetime
 from random import *
 from world import *
-from PredatorAgent import *
 import pygame
 from pygame.locals import *
 
@@ -237,6 +236,11 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_W.png',2,5)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_W.png',2,6) 
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,7)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_W.png',2,8)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_S.png',"gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_W.png",2,9)
+
+
+
 
 
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)

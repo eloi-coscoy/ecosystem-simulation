@@ -28,10 +28,10 @@ def calcul_distance(p1,p2):
 
     
 def chose_dir_follow(p1, p2):
-    We = calcul_distance((p1[0], p1[1] - 1), (p2[0], p2[1]))  # Derrière
-    Su = calcul_distance((p1[0] + 1, p1[1]), (p2[0], p2[1]))  # À droite
-    Es = calcul_distance((p1[0], p1[1] + 1), (p2[0], p2[1]))  # Devant
-    No = calcul_distance((p1[0] - 1, p1[1]), (p2[0], p2[1]))  # À gauche
+    Su = calcul_distance((p1[0], p1[1] + 1), (p2[0], p2[1]))  # Derrière
+    Es = calcul_distance((p1[0] + 1, p1[1]), (p2[0], p2[1]))  # À droite
+    No = calcul_distance((p1[0], p1[1] - 1), (p2[0], p2[1]))  # Devant
+    We = calcul_distance((p1[0] - 1, p1[1]), (p2[0], p2[1]))  # À gauche
 
     tab = [No, Es, Su, We]
 
