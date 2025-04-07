@@ -32,6 +32,8 @@ class Terrain:
         self.objectMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.objectMapDir = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
 
+        self.coordinates = [(i, j) for i in range(self.world.dx) for j in range(self.world.dy)]
+
         self.terrainMap = [x[:] for x in [[0] * self.world.dx] * self.world.dy]
         self.init(nbBiome,tailleMin)
     
@@ -173,6 +175,7 @@ class Terrain:
 
 
     def spawn_plaine(self,x,y):
+        self.world.meteo.humMap[x][y]=10
         self.terrainMap[x][y]=1 #grass
         if random() <= 0.1:
             self.world.forest.forest[x][y]=1
@@ -181,17 +184,23 @@ class Terrain:
             #self.objectMap[x][y] = 6
 
     def spawn_foret(self,x,y):
+        self.world.meteo.humMap[x][y]=40
+
         self.terrainMap[x][y]=4 #dark grass
         if random() <= 0.6:
             self.world.forest.forest[x][y]=1
 
     def spawn_colline(self,x,y):
+        self.world.meteo.humMap[x][y]=10
+
         self.terrainMap[x][y]=1 #grass
         if random() <= 0.1:
             self.world.forest.forest[x][y]=1
         self.heightMap[x][y]*=1.5
 
     def spawn_desert(self,x,y):
+        self.world.meteo.humMap[x][y]=5
+
         self.terrainMap[x][y]=2 #red rock
         self.heightMap[x][y]*=0.5
         if random() >= 0.99:
@@ -199,6 +208,8 @@ class Terrain:
             self.objectMapDir[x][y]=randint(0,3)
 
     def spawn_beach(self,x,y):
+        self.world.meteo.humMap[x][y]=50
+
         self.terrainMap[x][y]=3 #sand
         self.heightMap[x][y]*=0.1
         if random() >= 0.97:
@@ -206,24 +217,47 @@ class Terrain:
             self.objectMapDir[x][y]=randint(0,3)
 
     def spawn_mountain(self,x,y):
+
         if self.peakMapD[x][y]/10>0.55:
-            self.terrainMap[x][y]=4 #rock 
+            self.world.meteo.humMap[x][y]=40
+            self.terrainMap[x][y]=4  
             if random() <= 0.4:
                 self.world.forest.forest[x][y]=1  
         else:        
             self.terrainMap[x][y]=6 #rock
+            self.world.meteo.humMap[x][y]=5
+
         self.heightMap[x][y]=self.peakMap[x][y]/(0.15*self.peakMapD[x][y])
 
     def spawn_swamp(self,x,y):
+
         if self.swampMap[x][y]==1:
+            self.world.meteo.humMap[x][y]=100
+
             self.heightMap[x][y]=4
             self.terrainMap[x][y]=8 #swamp water
         else:
             self.terrainMap[x][y]=7 #dark swamp grass
+            self.world.meteo.humMap[x][y]=80
+
             if random() <= 0.1:
                 self.world.forest.forest[x][y]=1
         self.heightMap[x][y]*=0.5
 
     def spawn_sea(self,x,y):
+        self.world.meteo.humMap[x][y]=100
+
         self.terrainMap[x][y]=5 #water
         self.heightMap[x][y]=0
+
+    def step(self):
+        shuffle(self.coordinates)
+        for x,y in self.coordinates:
+            if self.terrainMap[x][y] in [1,4,7] and random()>=0.9 :
+                if self.world.meteo.humMap[x][y]>=60:
+                    self.terrainMap[x][y]=7
+                elif self.world.meteo.humMap[x][y]>=20:
+                    self.terrainMap[x][y]=4
+                else :
+                    self.terrainMap[x][y]=1
+

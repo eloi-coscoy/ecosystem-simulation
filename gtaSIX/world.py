@@ -26,8 +26,9 @@ class World:
         self.predatorList=[]
         self.humanList=[]
         self.forest: Forest=Forest(self,dx,dy)
-        self.terrain=Terrain(self,nbBiome,tailleMin)
         self.meteo = Meteo(self)
+        self.terrain=Terrain(self,nbBiome,tailleMin)
+
         self.nombreSpawn=nombreSpawn
         self.spawn()
         
@@ -66,7 +67,7 @@ class World:
         
 
     def spawnable(self,x,y):
-        return self.agentMap[x][y]==0 and self.terrain.objectMap[x][y]==0 and self.forest.forest[x][y]==0 and self.terrain.terrainMap not in [5,8]
+        return self.agentMap[x][y]==0 and self.terrain.objectMap[x][y]==0 and self.forest.forest[x][y]==0 and not self.terrain.terrainMap[x][y] in [5,8]
 
     def addPrey(self,prey):
         self.preyList.append(prey)
@@ -86,8 +87,8 @@ class World:
             agent.step()
         if random()>0.9:
             self.forest.step()
-        self.meteo.step()
-
+        self.meteo.step(it)
+        self.terrain.step()
         #clear the dead
         self.agentList=[agent for agent in self.agentList if agent.alive]
         self.predatorList=[agent for agent in self.predatorList if agent.alive]
@@ -141,6 +142,11 @@ class Humain(Agent): #AgentID = 3
         self.w.agentMap[x][y]=3
         id+=1
         self.ID=id
+        self.foodStock=0
+        self.woodStock=0
+        self.mission=None
+        self.chemDir=None
+        self.follchemDir=False
 
         self.init()
 
@@ -167,6 +173,9 @@ class Humain(Agent): #AgentID = 3
 
         next = self.w.forest.forest[newx][newy]
         if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,2]:
+            if self.follchemDir:
+                self.follchemDir=False
+
             self.dir = (self.dir + dirChanger)%4
             if random() >= 0.75:
                 dirChanger*=-1
@@ -197,6 +206,8 @@ class Humain(Agent): #AgentID = 3
         for prey in self.w.preyList:
             if prey.x == self.x and prey.y == self.y:
                 prey.alive = False
+        if self.tribu.level>=3:
+            self.foodStock+=max(50+self.energie-100,0)
         self.energie = min(self.energie+50,100)
 
     def poursuite(self):
@@ -231,6 +242,9 @@ class Humain(Agent): #AgentID = 3
                 if min(self.strength,pred.strength)/max(self.strength,pred.strength) <= random():
                     if self.strength >= pred.strength:
                         pred.alive = False
+                        
+                        if self.tribu.level>=3:
+                            self.foodStock+=max(50+self.energie-100,0)
                         self.energie = min(self.energie+50,100)
                     else:
                         self.alive = False
@@ -239,28 +253,36 @@ class Humain(Agent): #AgentID = 3
 
 
     def cueillir(self):
-        if self.energie < 100:
-            directions = [
+        directions = [
                 (max(self.x-1, 0), self.y),    # Case à gauche
                 (min(self.x+1, self.w.dx-1), self.y),  # Case à droite
                 (self.x, max(self.y-1, 0)),    # Case en haut
                 (self.x, min(self.y+1, self.w.dy-1))   # Case en bas
             ]
-
-            for _ in range((100 - self.energie) // 10):
-                for dx, dy in directions:
-                    if self.w.forest.fruit[dx][dy] > 0:
-                        self.w.forest.fruit[dx][dy] -= 1
+        if self.tribu.level >=3:
+            for dx, dy in directions:
+                if self.w.forest.fruit[dx][dy] > 0:
+                    self.w.forest.fruit[dx][dy] -= 1
+                    if self.energie >= 100:
+                        self.foodStock+=10
+                    else:
                         self.energie = min(self.energie + 10, 100)
-                        if self.energie >= 100:
-                            return
+                        
+        else:
+            if self.energie < 100:
+                for _ in range((100 - self.energie) // 10):
+                    for dx, dy in directions:
+                        if self.w.forest.fruit[dx][dy] > 0:
+                            self.w.forest.fruit[dx][dy] -= 1
+                            self.energie = min(self.energie + 10, 100)
+                            if self.energie >= 100:
+                                return
 
     def starve(self):
         if self.energie <= 0:
             self.alive = False
             self.w.agentMap[self.x][self.y] = 0
     
-
     def absorbHuman(self):
         directions = [
                 (max(self.x-1, 0), self.y),    # Case à gauche
@@ -294,6 +316,95 @@ class Humain(Agent): #AgentID = 3
             self.tribu.passage3()
         return
     
+    def askMission(self):
+        self.tribu.giveMission(self)
+    
+    def retributionMission(self):
+        if self.mission != None:
+            self.tribu.takeDuty(self.mission)
+            match self.mission.type:
+                case 0:
+                    self.foodStock-=self.mission.objnow
+                case 1:
+                    self.woodStock-=self.mission.objnow
+            self.mission=None
+            
+        self.chemDir=None
+        self.follchemDir=False
+        self.askMission()
+
+
+    def chopWood(self):
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+        for dx, dy in directions:
+            nx, ny = self.x + dx, self.y + dy
+            if self.w.forest.forest[nx][ny]==1:
+                self.w.forest.forest[nx][ny]=0
+                self.w.forest.fruit[nx][ny]=0
+                self.woodStock+=10
+                return True
+        return False
+            
+
+
+    def missionWoodDep(self):
+        if self.dir>=2:
+            mult=-1
+        else:
+            mult=1
+
+        for (x,y) in visionHum[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.forest.forest[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] ==1:
+                self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+
+        if random()>=0.9:
+            self.dir =  randint(0, 3)
+
+    def missionFoodDep(self):
+        if self.dir>=2:
+            mult=-1
+        else:
+            mult=1
+
+        for (x,y) in visionHum[self.dir%2]:
+            trueX,trueY=x*mult+self.x,y*mult+self.y
+
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] in [1,2] or self.w.forest.fruit[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)]>0:
+                self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+
+        if random()>=0.9:
+            self.dir =  randint(0, 3)
+
+    def checkTribu(self):
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+        for dx, dy in directions:
+            nx, ny = self.x + dx, self.y + dy
+            if nx == self.tribu.x and ny == self.tribu.y:
+                return True
+        return False
+
+    def go_back_home(self):
+        if self.chemDir:
+            self.dir = self.chemDir[0]
+            self.chemDir= self.chemDir[1:]
+
+    def addChemDir(self):
+        obstacles=[x[:] for x in [[False] * self.w.dx] * self.w.dy]
+        for x in range(self.w.dy):
+            for y in range(self.w.dx):
+                if self.w.forest.forest[x][y] in [1,2,3] or self.w.terrain.objectMap[x][y] in [5,2,7,8] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y] not in [0,1,2]:
+                    obstacles[x][y]=True
+        self.chemDir=traduce_to_dir(rrt((self.y,self.x),(self.tribu.y,self.tribu.x),(self.w.dx,self.w.dy),obstacles))
+        if self.chemDir==None:
+            self.follchemDir=False
+        else :
+            self.follchemDir=True
+
+
     def step(self):
         if(not self.alive):
            return
@@ -303,6 +414,8 @@ class Humain(Agent): #AgentID = 3
                 if(not self.alive):
                     return
 
+                if self.ID == self.tribu.humains[0].ID:
+                    self.tribu.step()
                 self.absorbHuman()
                 self.cueillir()
                 if random() > self.p_dep:            
@@ -317,6 +430,8 @@ class Humain(Agent): #AgentID = 3
                 if(not self.alive):
                     return
 
+                if self.ID == self.tribu.humains[0].ID:
+                    self.tribu.step()
                 self.absorbHuman()
                 self.cueillir()
                 if random() > self.p_dep:            
@@ -342,16 +457,42 @@ class Humain(Agent): #AgentID = 3
             case 3:
                 if(not self.alive):
                     return
-
-                self.absorbHuman()
-                self.cueillir()
-                if random() > self.p_dep:            
-                    self.poursuite()
-                    if self.premove():
-                        self.move()
-                        if(not self.alive):
-                            return
-                        self.energie -= self.hunger
+                if self.mission ==None or self.mission.complete:
+                    if self.checkTribu():
+                        self.retributionMission()
+                    self.cueillir()
+                    if random() > self.p_dep:   
+                        if self.follchemDir:
+                            self.go_back_home()
+                        else :
+                            self.addChemDir()
+                        if self.premove():
+                            self.move()
+                            if(not self.alive):
+                                return
+                            self.energie -= self.hunger
+                else :
+                    match self.mission.type:
+                        case 0:
+                            self.cueillir()
+                            if random() > self.p_dep:            
+                                self.missionFoodDep()
+                                if self.premove():
+                                    self.move()
+                                    if(not self.alive):
+                                        return
+                                    self.energie -= self.hunger
+                        case 1:
+                            self.cueillir()
+                            if random() > self.p_dep:            
+                                self.missionWoodDep()
+                                self.chopWood()
+                                if self.premove():
+                                    self.move()
+                                    if(not self.alive):
+                                        return
+                            self.energie -= self.hunger
+                    self.mission.step()
                 self.starve()
                 self.w.agentDirMap[self.x][self.y]=self.dir
 
@@ -454,7 +595,7 @@ class PredatorAgent(Agent):
             shuffle(dir)
             found=False
             for x,y in dir:
-                if not (self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                if not (self.w.forest.forest[x][y] in [1,2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
                     found=True
                     break
             if found:
@@ -559,7 +700,7 @@ class PreyAgent(Agent):
             shuffle(dir)
             found=False
             for x,y in dir:
-                if not (self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                if not (self.w.forest.forest[x][y] in [1,2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
                     found=True
                     break
             if found:
@@ -615,16 +756,16 @@ class Tribu:
         woodStock=self.woodStock
 
         for h in self.humains:
-            if h.mission != None:
+            if h.mission != None and h.alive:
                 match h.mission.type:
                     case 0:
                         foodStock+=h.mission.obj
                     case 1:
                         woodStock+=h.mission.obj
         if self.woodNeed>self.foodNeed: #mission bois
-            human.mission=Mision(1,20,human)
+            human.mission=Mission(1,30,human)
         else: #mission food
-            human.mission=Mision(0,30,human)
+            human.mission=Mission(1,50,human)
     
     def takeDuty(self,mission):
         match mission.type:
@@ -636,6 +777,7 @@ class Tribu:
 
     def step(self):
         self.humanID=self.humains[0].ID
+        self.humains=[agent for agent in self.humains if agent.alive]
 
         match self.level:
             case 0:
@@ -651,9 +793,10 @@ class Tribu:
             case 2:
                 self.x = self.humains[0].x
                 self.y = self.humains[0].y
+
             
 
-class Mision:
+class Mission:
     def __init__(self,type,units,human):
         self.type=type
         self.obj=units
@@ -667,6 +810,7 @@ class Mision:
                 self.objnow=self.human.foodStock
             case 1:
                 self.objnow=self.human.woodStock
+            
         self.complete = self.objnow >=self.obj
 
     

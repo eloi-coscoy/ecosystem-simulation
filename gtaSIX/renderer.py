@@ -54,7 +54,7 @@ class Camera:
 
 
 class Game:
-    def __init__(self,cameraW,screenWidth=1400, screenHeight=900,fps=30):
+    def __init__(self,cameraW,screenWidth=1400, screenHeight=900,fps=20):
         self.screenWidth=screenWidth
         self.screenHeight=screenHeight
         self.camera : Camera=cameraW
