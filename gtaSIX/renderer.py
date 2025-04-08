@@ -9,7 +9,7 @@ tileTotalWidthOriginal = 164
 tileTotalHeightOriginal = 200
 tileVisibleHeightOriginal = 64
 assombrir=True
-
+  
 class Camera:
     def __init__(self,world,viewWidth=32,viewHeight=32,zoom=0.23,dir=0,pos=(0,0)):
         self.world=world
