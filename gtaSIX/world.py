@@ -141,7 +141,8 @@ class Humain(Agent): #AgentID = 3
         self.p_dep=self.swiftness/100
         self.p_repr=0.2
         self.dir=0
-        self.energie = 100
+        self.maxEnergie =1000
+        self.energie = self.maxEnergie
         self.w.agentMap[x][y]=3
         id+=1
         self.ID=id
@@ -210,8 +211,8 @@ class Humain(Agent): #AgentID = 3
             if prey.x == self.x and prey.y == self.y:
                 prey.alive = False
         if self.tribu.level>=3:
-            self.foodStock+=max(50+self.energie-100,0)
-        self.energie = min(self.energie+50,100)
+            self.foodStock+=max(500+self.energie-self.maxEnergie,0)
+        self.energie = min(self.energie+500,self.maxEnergie)
 
     def poursuite(self):
         if self.dir>=2:
@@ -247,11 +248,11 @@ class Humain(Agent): #AgentID = 3
                         pred.alive = False
                         
                         if self.tribu.level>=3:
-                            self.foodStock+=max(50+self.energie-100,0)
-                        self.energie = min(self.energie+50,100)
+                            self.foodStock+=max(500+self.energie-self.maxEnergie,0)
+                        self.energie = min(self.energie+500,self.maxEnergie)
                     else:
                         self.alive = False
-                        pred.energie = min(self.energie+25,100)
+                        pred.energie = min(pred.energie+250,pred.maxEnergie)
                 return
 
 
@@ -266,19 +267,19 @@ class Humain(Agent): #AgentID = 3
             for dx, dy in directions:
                 if self.w.forest.fruit[dx][dy] > 0:
                     self.w.forest.fruit[dx][dy] -= 1
-                    if self.energie >= 100:
-                        self.foodStock+=10
+                    if self.energie >= self.maxEnergie:
+                        self.foodStock+=100
                     else:
-                        self.energie = min(self.energie + 10, 100)
+                        self.energie = min(self.energie + 100, self.maxEnergie)
                         
         else:
             if self.energie < 100:
-                for _ in range((100 - self.energie) // 10):
+                for _ in range(int((self.maxEnergie - self.energie) // 10)):
                     for dx, dy in directions:
                         if self.w.forest.fruit[dx][dy] > 0:
                             self.w.forest.fruit[dx][dy] -= 1
-                            self.energie = min(self.energie + 10, 100)
-                            if self.energie >= 100:
+                            self.energie = min(self.energie + 100, self.maxEnergie)
+                            if self.energie >= self.maxEnergie:
                                 return
 
     def starve(self):
@@ -518,7 +519,8 @@ class PredatorAgent(Agent):
         self.p_dep=self.swiftness/100
         self.p_repr=0.005
         self.dir=0
-        self.energie = 100
+        self.maxEnergie=1000
+        self.energie = self.maxEnergie
         self.w.agentMap[x][y]=2
 
     def premove(self):
@@ -570,7 +572,7 @@ class PredatorAgent(Agent):
         for prey in self.w.preyList:
             if prey.x == self.x and prey.y == self.y:
                 prey.alive = False
-        self.energie = min(self.energie+50,100)
+        self.energie = min(self.energie+50,self.maxEnergie)
     
     def starve(self):
         if self.energie <= 0:
@@ -637,7 +639,6 @@ class PredatorAgent(Agent):
                 self.energie -= self.perteActive
             
         self.starve()
-        self.alive=True
 
         self.w.agentDirMap[self.x][self.y]=self.dir
 
@@ -652,6 +653,7 @@ class PreyAgent(Agent):
         self.p_dep=0.80
         self.hunger=5
         self.dir=0
+        self.maxEnergie= 1000
         self.energie = 100
         self.w.agentMap[x][y]=1
     
