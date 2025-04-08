@@ -63,11 +63,10 @@ class Forest:
             if self.forest[x][y] == 1 and random() < 0.1:
                 self.fruit[x][y] = min(self.fruit[x][y] + 1, 5)
 
-            if self.forest[x][y] == 0:
-                if (self.w.terrain.terrainMap[x][y] not in [5, 8, 2, 6, 3] and
+            if self.forest[x][y] == 0 and (self.w.terrain.terrainMap[x][y] not in [5, 8, 2, 6, 3] and
                     self.w.terrain.objectMap[x][y] == 0 and
-                    self.w.agentMap[x][y] == 0 and
-                    any(self.forest[nx][ny] == 1 for nx, ny in [(x-1, y), (x+1, y), (x, y-1), (x, y+1)] if 0 <= nx < self.dx and 0 <= ny < self.dy)):
+                    self.w.agentMap[x][y] == 0):
+                if any(self.forest[nx][ny] == 1 for nx, ny in [(x-1, y), (x+1, y), (x, y-1), (x, y+1)] if 0 <= nx < self.dx and 0 <= ny < self.dy):
                     self.forest[x][y] = 1 if random() <= self.pSpawn*10 else 0
                 if random() <= self.pSpawn :
                     self.forest[x][y]=1

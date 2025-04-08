@@ -32,7 +32,7 @@ class Meteo :
 
 
         for x,y in self.coordinates:
-                if self.state==2 and self.tempMap[x][y]<0 and random()>=0.9:
+                if self.state==2 and self.tempMap[x][y]<0 and random()>=0.9 and self.world.terrain.terrainMap[x][y] not in [5,8]:
                     self.world.terrain.snowMap[x][y]=1
                 if self.world.terrain.snowMap[x][y]==1 and self.tempMap[x][y]>0  and random()>=0.5:
                     self.world.terrain.snowMap[x][y]=0
@@ -40,7 +40,7 @@ class Meteo :
                 if self.world.forest.forest[x][y]==2:
                     self.tempMap[x][y]=300
                 else :
-                    self.tempMap[x][y]=self.temp-self.world.terrain.heightMap[x][y]
+                    self.tempMap[x][y]=self.temp-self.world.terrain.heightMap[x][y]/1.5
                     heatNeigh=[]
                     if x > 0:
                         heatNeigh.append(self.tempMap[x-1][y])  # Haut
@@ -88,43 +88,94 @@ class Meteo :
 
 
     def set_new_weather_condition(self,tick):
-        self.state=2
-        self.hum= randint(0,50)
-        self.temp= self.fonction_temp(tick)+self.fonction_alteration_saison(tick)
+        Meteotick=tick*30
+        if self.state in [1,2]:
+            self.hum=95
+            if self.state ==1 and self.temp<=5 and random()<=0.75:
+                self.state=2
+        else:
+            self.hum=  self.fonction_hum(Meteotick)+self.fonction_alteration_saison_hum(Meteotick)+ random()*10-5
+
+        self.temp= self.fonction_temp(Meteotick)+ random()*4-2+ self.fonction_alteration_saison_temp(Meteotick)
+        if random()>=0.8:
+            if random()<= self.fonction_state(Meteotick)* self.fonction_alteration_saison_state(Meteotick):
+                if self.temp <=5 and random()<=0.75:
+                    self.state = 2
+                else :
+                    self.state=1
+            else :
+                self.state=0
+
+                
 
 
     #simulation rechauffement climatique
-    def fonction_temp(self,tick):
-        mult=60
-        if tick <= 3000/mult:
-            return 20+tick/200*mult
-        elif tick <=4000/mult:
-            return 35 + (tick-3000/mult)/50*mult
-        elif tick <=7000/mult :
-            return 55 - (tick-4000/mult)/100*mult
+    def fonction_temp(self, tick):
+        if tick <= 3000 :
+            return 10 + tick /150 
+        elif tick <= 4000 :
+            return 30 + (tick - 3000) / 50
+        elif tick <= 7000 :
+            return 50 - (tick - 4000) / 75
+        else:
+            return 10
+    
+    def fonction_hum(self,tick):
+        if tick <= 3000:
+            return 30-tick/300
+        elif tick <=4000:
+            return 20 - (tick-3000)/100
+        elif tick <=7000 :
+            return 5 + (tick-4000)/150
         else :
             return 25
         
-    def fonction_alteration_saison(self, tick):
-        print(tick)
+    def fonction_state(self, tick):
+        if tick <= 3000 :
+            return 0.2 - tick / 300 
+        elif tick <= 4000 :
+            return 0.1 - (tick - 3000 ) / 100  
+        elif tick <= 7000 :
+            return 0.05 + (tick - 4000 ) / 150 
+        else:
+            return 0.2
+        
+    def fonction_alteration_saison_temp(self, tick):
         if tick % 100 == 0:
-            print(self.saison)
             self.saison = (self.saison + 1) % 4
-            print(self.saison)
 
 
         match self.saison:
             case 0:
-                return 10 - 10 * (tick % 100) / 100
+                return 20 - 15 * (tick % 100) / 100
             case 1:
-                return -5 + 15 * (tick % 100) / 100
+                return 5 - 10 * (tick % 100) / 100
             case 2:
-                return -15 + 10 * (tick % 100) / 100
+                return -15 + 15 * (tick % 100) / 100
             case 3:
-                return 0 - 15 * (tick % 100) / 100
+                return 0 + 15 * (tick % 100) / 100          
             
 
+    def fonction_alteration_saison_hum(self, tick):
+        match self.saison:
+            case 0:
+                return 1 +1 * (tick % 100) / 100
+            case 1:
+                return 2 
+            case 2:
+                return 2 - 0.5 * (tick % 100) / 100
+            case 3:
+                return 1.5 +  15 * (tick % 100) / 100
+            
 
+    def fonction_alteration_saison_state(self, tick):
+        match self.saison:
+            case 0:
+                return 1
+            case 1:
+                return 2
+            case 2:
+                return 1.5
+            case 3:
+                return 1.3
 
-    
-        

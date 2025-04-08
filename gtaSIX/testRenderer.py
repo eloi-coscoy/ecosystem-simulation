@@ -24,7 +24,33 @@ world.addPredator(PredatorAgent(40,40,world))
 
 game.init()
 
-while True:
-    game.stepGame()
 
+fig, ax = plt.subplots()
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 40)
+line, = ax.plot([], [], lw=2)
+
+def init():
+    line.set_data([], [])
+    return line,
+
+temp_history=[]
+
+def update(frame):
+    game.stepGame()
+    temp_history.append(world.meteo.temp)
+    x = range(len(temp_history))
+    y = temp_history
+    line.set_data(x,y)
+    ax.set_xlim(0, max(x))
+    ax.set_ylim(min(temp_history), max(temp_history))
+
+    return line
+
+ani = FuncAnimation(fig, update, init_func=init, frames=200, interval=50, blit=False)
+
+plt.xlabel('Tick')
+plt.ylabel('Temperature')
+plt.title('Animation de la Température')
+plt.show()
 

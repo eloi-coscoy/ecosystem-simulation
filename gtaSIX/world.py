@@ -85,7 +85,7 @@ class World:
         self.agentDirMap=[x[:] for x in [[0] * self.dx] * self.dy]
         for agent in self.agentList:
             agent.step()
-        if random()>0.9:
+        if random()>0.5:
             self.forest.step()
         self.meteo.step(it)
         self.terrain.step()
@@ -101,7 +101,7 @@ class Agent(ABC): #Basic Agent Class
         self.x = x
         self.y = y
         self.alive = True
-        self.w = w  # Assuming World is defined elsewhere
+        self.w : World= w  # Assuming World is defined elsewhere
         self.type = type
 
         if parent:
@@ -132,11 +132,14 @@ id=0
 class Humain(Agent): #AgentID = 3
     
     def __init__(self,x,y,w,par=None):
+        
         global id
         super().__init__(x,y,w,3,parent=par)
+        
+        self.pertePassif=self.hungres
+        self.perteActive=(110-self.strength)//10
+        self.p_dep=self.swiftness/100
         self.p_repr=0.2
-        self.p_dep=0.80
-        self.hunger=0
         self.dir=0
         self.energie = 100
         self.w.agentMap[x][y]=3
@@ -172,7 +175,7 @@ class Humain(Agent): #AgentID = 3
                 newx=max(self.x-1,0)
 
         next = self.w.forest.forest[newx][newy]
-        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,2]:
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,2] or self.w.meteo.tempMap[newx][newy]>=80:
             if self.follchemDir:
                 self.follchemDir=False
 
@@ -334,7 +337,7 @@ class Humain(Agent): #AgentID = 3
         self.askMission()
 
 
-    def chopWood(self):
+    def chopWood(self,noWood=False):
         directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 
         for dx, dy in directions:
@@ -342,7 +345,8 @@ class Humain(Agent): #AgentID = 3
             if self.w.forest.forest[nx][ny]==1:
                 self.w.forest.forest[nx][ny]=0
                 self.w.forest.fruit[nx][ny]=0
-                self.woodStock+=10
+                if not noWood:
+                    self.woodStock+=10
                 return True
         return False
             
@@ -396,7 +400,7 @@ class Humain(Agent): #AgentID = 3
         obstacles=[x[:] for x in [[False] * self.w.dx] * self.w.dy]
         for x in range(self.w.dy):
             for y in range(self.w.dx):
-                if self.w.forest.forest[x][y] in [1,2,3] or self.w.terrain.objectMap[x][y] in [5,2,7,8] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y] not in [0,1,2]:
+                if self.w.forest.forest[x][y] in [2,3] or self.w.terrain.objectMap[x][y] in [5,2,7,8] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y] not in [0,1,2]:
                     obstacles[x][y]=True
         self.chemDir=traduce_to_dir(rrt((self.y,self.x),(self.tribu.y,self.tribu.x),(self.w.dx,self.w.dy),obstacles))
         if self.chemDir==None:
@@ -409,6 +413,15 @@ class Humain(Agent): #AgentID = 3
         if(not self.alive):
            return
         self.tribu.step()
+        perteTemp=0
+        if self.w.meteo.tempMap[self.x][self.y]>=25:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]-25)//3*(self.hotres/100)
+        elif self.w.meteo.tempMap[self.x][self.y]<=15:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]+15)//3*(self.coldres/100)
+        print(perteTemp)
+
+        self.energie-=self.pertePassif+perteTemp
+
         match self.tribu.level:
             case 0:
                 if(not self.alive):
@@ -423,9 +436,7 @@ class Humain(Agent): #AgentID = 3
 
                     if self.premove():
                         self.move()
-                        self.energie -= self.hunger
-                self.starve()
-                self.w.agentDirMap[self.x][self.y]=self.dir
+                        self.energie -= self.perteActive
             case 1:
                 if(not self.alive):
                     return
@@ -438,9 +449,7 @@ class Humain(Agent): #AgentID = 3
                     self.poursuite()
                     if self.premove():
                         self.move()
-                        self.energie -= self.hunger
-                self.starve()
-                self.w.agentDirMap[self.x][self.y]=self.dir
+                        self.energie -= self.perteActive
             case 2:
                 if(not self.alive):
                     return
@@ -451,9 +460,7 @@ class Humain(Agent): #AgentID = 3
                     self.poursuite()
                     if self.premove():
                         self.move()
-                        self.energie -= self.hunger
-                self.starve()
-                self.w.agentDirMap[self.x][self.y]=self.dir
+                        self.energie -= self.perteActive
             case 3:
                 if(not self.alive):
                     return
@@ -461,6 +468,7 @@ class Humain(Agent): #AgentID = 3
                     if self.checkTribu():
                         self.retributionMission()
                     self.cueillir()
+                    self.chopWood(True)
                     if random() > self.p_dep:   
                         if self.follchemDir:
                             self.go_back_home()
@@ -470,7 +478,7 @@ class Humain(Agent): #AgentID = 3
                             self.move()
                             if(not self.alive):
                                 return
-                            self.energie -= self.hunger
+                            self.energie -= self.perteActive
                 else :
                     match self.mission.type:
                         case 0:
@@ -481,7 +489,7 @@ class Humain(Agent): #AgentID = 3
                                     self.move()
                                     if(not self.alive):
                                         return
-                                    self.energie -= self.hunger
+                                    self.energie -= self.perteActive
                         case 1:
                             self.cueillir()
                             if random() > self.p_dep:            
@@ -491,10 +499,10 @@ class Humain(Agent): #AgentID = 3
                                     self.move()
                                     if(not self.alive):
                                         return
-                            self.energie -= self.hunger
+                            self.energie -= self.perteActive
                     self.mission.step()
-                self.starve()
-                self.w.agentDirMap[self.x][self.y]=self.dir
+        self.starve()
+        self.w.agentDirMap[self.x][self.y]=self.dir
 
 
 
@@ -505,9 +513,10 @@ dirChanger=1
 class PredatorAgent(Agent):
     def __init__(self,x,y,w,par=None):
         super().__init__(x,y,w,2,parent=par)
+        self.pertePassif=self.hungres
+        self.perteActive=(110-self.strength)//10
+        self.p_dep=self.swiftness/100
         self.p_repr=0.005
-        self.p_dep=0.80
-        self.hunger=5
         self.dir=0
         self.energie = 100
         self.w.agentMap[x][y]=2
@@ -526,7 +535,7 @@ class PredatorAgent(Agent):
                 newx=max(self.x-1,0)
 
         next = self.w.forest.forest[newx][newy]
-        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,3]:
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] not in [0,1,3]  or self.w.meteo.tempMap[newx][newy]>=80:
             self.dir = (self.dir + dirChanger)%4
             if random() >= 0.75:
                 dirChanger*=-1
@@ -606,7 +615,16 @@ class PredatorAgent(Agent):
     def step(self):
         if(not self.alive):
            return
-        
+
+        perteTemp=0
+        if self.w.meteo.tempMap[self.x][self.y]>=25:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]-25)//3*(self.hotres/100)
+        elif self.w.meteo.tempMap[self.x][self.y]<=15:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]+15)//3*(self.coldres/100)
+        print(perteTemp)
+
+        self.energie-=self.pertePassif+perteTemp
+
         self.repr()
 
         if random() > self.p_dep:            
@@ -616,9 +634,11 @@ class PredatorAgent(Agent):
                 self.move()
                 if not self.alive:
                     return
-                self.energie -= self.hunger
+                self.energie -= self.perteActive
             
         self.starve()
+        self.alive=True
+
         self.w.agentDirMap[self.x][self.y]=self.dir
 
 
@@ -649,7 +669,7 @@ class PreyAgent(Agent):
                 newx=max(self.x-1,0)
 
         next = self.w.forest.forest[newx][newy]
-        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] !=0:
+        if next in [1,2,3] or self.w.terrain.objectMap[newx][newy] in [5,2,7,8] or self.w.terrain.terrainMap[newx][newy] in [5,8] or self.w.agentMap[newx][newy] !=0  or self.w.meteo.tempMap[newx][newy]>=80:
             self.dir = (self.dir + dirChanger)%4
             if random() >= 0.75:
                 dirChanger*=-1
