@@ -241,10 +241,8 @@ class Game:
 
 
 
-
-
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerGreen_W.png',1,1)
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_N.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_E.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_S.png','gtaSIX/assets/kenney_sketch-town/Tiles/castle_towerPurple_W.png',1,2)
+        self.loadImageDir('gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png',1,1)
+        self.loadImageDir('gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png',1,2)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_S.png',"gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_W.png",1,3)
     
     
