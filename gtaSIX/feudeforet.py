@@ -10,7 +10,7 @@ class Forest:
         self.w=w
         self.dx = dx
         self.dy = dy
-        self.pSpawn = 0.0001
+        self.pSpawn = 0.0005
         self.pFire = 0.0001
         self.grass = 0
         self.healthyTree = 1

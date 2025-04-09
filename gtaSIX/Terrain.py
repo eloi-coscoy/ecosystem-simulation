@@ -256,7 +256,7 @@ class Terrain:
             if self.terrainMap[x][y] in [1,4,7] and random()>=0.9 :
                 if self.world.meteo.humMap[x][y]>=60:
                     self.terrainMap[x][y]=7
-                elif self.world.meteo.humMap[x][y]>=20:
+                elif self.world.meteo.humMap[x][y]>=35:
                     self.terrainMap[x][y]=4
                 else :
                     self.terrainMap[x][y]=1

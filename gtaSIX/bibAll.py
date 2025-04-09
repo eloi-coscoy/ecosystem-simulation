@@ -69,19 +69,16 @@ def rrt(start, goal, grid_size, obstacles, max_iter=10000, step_size=1):
         dx = rand_point[0] - nearest_node[0]
         dy = rand_point[1] - nearest_node[1]
 
-        # Choose the direction with the largest component
         if abs(dx) > abs(dy):
             new_point = (nearest_node[0] + step_size * (1 if dx > 0 else -1), nearest_node[1])
         else:
             new_point = (nearest_node[0], nearest_node[1] + step_size * (1 if dy > 0 else -1))
 
-        # Check for collision
         if not is_collision(new_point, obstacles) and 0 <= new_point[0] < grid_size[0] and 0 <= new_point[1] < grid_size[1] and new_point not in tree:
             if new_point!=goal:
                 tree.append(new_point)
                 parent[new_point] = nearest_node
 
-                # Check if goal is reached
                 if distance(new_point, goal) == step_size:
                     parent[goal] = new_point
                     goal_reached = True

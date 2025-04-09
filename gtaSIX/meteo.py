@@ -5,7 +5,7 @@ from random import *
 import math
 import time
 
-terrainFactor=[0,0.02,0.01,0.05,0.02,-1,0.01,0.02,-1]#Grass,Rock,Sand, le plus petit, le moins de changement
+terrainFactor=[0,0.01,0.005,0.05,0.01,-1,0.005,0.01,-1]#Grass,Rock,Sand, le plus petit, le moins de changement
 neighboorFactor=[0,0.4,0.1,0.01,0.4,4,0.1,0.4,4]#le plus grand, le plus influent
 
 class Meteo :
@@ -32,6 +32,8 @@ class Meteo :
 
 
         for x,y in self.coordinates:
+                neighboorfactomult=0.1
+
                 if self.state==2 and self.tempMap[x][y]<0 and random()>=0.9 and self.world.terrain.terrainMap[x][y] not in [5,8]:
                     self.world.terrain.snowMap[x][y]=1
                 if self.world.terrain.snowMap[x][y]==1 and self.tempMap[x][y]>0  and random()>=0.5:
@@ -54,13 +56,15 @@ class Meteo :
                     self.tempMap[x][y] = (self.tempMap[x][y]*0.5 + average_neighbor_temp) / 1.5
                 
 
-                #humidity part
+                #humidity parts
                 terrainType=terrainFactor[self.world.terrain.terrainMap[x][y]]
                 if terrainType==-1:
                     self.humMap[x][y]=100
                     continue
                 if self.world.forest.forest[x][y]==1:
-                    terrainType/=100
+                    terrainType/=2
+                    neighboorfactomult=0.5
+
                 if self.world.forest.forest[x][y]==2:
                     self.humMap[x][y]=2
                     continue
@@ -70,7 +74,6 @@ class Meteo :
                 neighbors = []
                 total_weight = 0
 
-                neighboorfactomult=1
                 if x > 0:
                     neighbors.append((self.humMap[x-1][y], neighboorFactor[self.world.terrain.terrainMap[x-1][y]]*neighboorfactomult))  # Haut
                 if x < self.world.dx - 1:
@@ -88,7 +91,7 @@ class Meteo :
 
 
     def set_new_weather_condition(self,tick):
-        Meteotick=tick*30
+        Meteotick=tick*3
         if self.state in [1,2]:
             self.hum=95
             if self.state ==1 and self.temp<=5 and random()<=0.75:
@@ -114,9 +117,9 @@ class Meteo :
         if tick <= 3000 :
             return 10 + tick /150 
         elif tick <= 4000 :
-            return 30 + (tick - 3000) / 50
+            return 30 + (tick - 3000) / 100
         elif tick <= 7000 :
-            return 50 - (tick - 4000) / 75
+            return 40 - (tick - 4000) / 75
         else:
             return 10
     
@@ -149,11 +152,11 @@ class Meteo :
             case 0:
                 return 20 - 15 * (tick % 100) / 100
             case 1:
-                return 5 - 10 * (tick % 100) / 100
+                return 5 - 20 * (tick % 100) / 100
             case 2:
                 return -15 + 15 * (tick % 100) / 100
             case 3:
-                return 0 + 15 * (tick % 100) / 100          
+                return 0 + 20 * (tick % 100) / 100          
             
 
     def fonction_alteration_saison_hum(self, tick):
@@ -165,7 +168,7 @@ class Meteo :
             case 2:
                 return 2 - 0.5 * (tick % 100) / 100
             case 3:
-                return 1.5 +  15 * (tick % 100) / 100
+                return 1.5 - 0.5 * (tick % 100) / 100
             
 
     def fonction_alteration_saison_state(self, tick):

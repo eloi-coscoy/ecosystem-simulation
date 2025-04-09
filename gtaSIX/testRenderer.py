@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 
-world=World(100,100,7128,nbBiome=12,tailleMin=15)
+world=World(100,100,6733,nbBiome=12,tailleMin=15)
 camera=Camera(world,viewHeight=100,viewWidth=100,zoom=0.1,dir=0)
 game=Game(camera,screenWidth=1000,screenHeight=700)
  
@@ -38,6 +38,7 @@ temp_history=[]
 
 def update(frame):
     game.stepGame()
+
     temp_history.append(world.meteo.temp)
     x = range(len(temp_history))
     y = temp_history

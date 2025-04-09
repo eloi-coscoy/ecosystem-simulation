@@ -15,7 +15,7 @@ from Terrain import *
 
 
 class World:
-    def __init__(self,dx,dy,seed1,nbBiome=4,tailleMin=10,nombreSpawn=10):
+    def __init__(self,dx,dy,seed1,nbBiome=4,tailleMin=10,nombreSpawn=15):
         seed(seed1)
         self.dx=dx
         self.dy=dy
@@ -55,7 +55,7 @@ class World:
                     catch=False
             i+=1
         i=0
-        while(i<self.nombreSpawn):
+        while(i<self.nombreSpawn-5):
             catch=True
             while catch:
                 x=randint(0,self.dx-1)
@@ -67,7 +67,7 @@ class World:
         
 
     def spawnable(self,x,y):
-        return self.agentMap[x][y]==0 and self.terrain.objectMap[x][y]==0 and self.forest.forest[x][y]==0 and not self.terrain.terrainMap[x][y] in [5,8]
+        return self.agentMap[x][y]==0 and self.terrain.objectMap[x][y]==0 and self.forest.forest[x][y]==0 and not self.terrain.terrainMap[x][y] in [5,8,3]
 
     def addPrey(self,prey):
         self.preyList.append(prey)
@@ -136,10 +136,10 @@ class Humain(Agent): #AgentID = 3
         global id
         super().__init__(x,y,w,3,parent=par)
         
-        self.pertePassif=self.hungres
+        self.pertePassif=(100-self.hungres)//10
         self.perteActive=(110-self.strength)//10
         self.p_dep=self.swiftness/100
-        self.p_repr=0.2
+        self.p_repr=0.003
         self.dir=0
         self.maxEnergie =1000
         self.energie = self.maxEnergie
@@ -151,11 +151,18 @@ class Humain(Agent): #AgentID = 3
         self.mission=None
         self.chemDir=None
         self.follchemDir=False
+        
 
-        self.init()
+        self.init(par)
 
-    def init(self):
-        self.tribu = Tribu(self,self.w)
+    def init(self,par):
+        if par :
+            self.tribu=par.tribu
+            self.tribu.humains.append(self)
+
+        else:
+            self.tribu = Tribu(self,self.w)
+
         
     def starve(self):
         if self.energie <= 0:
@@ -206,6 +213,25 @@ class Humain(Agent): #AgentID = 3
             return
         self.w.agentMap[self.x][self.y] = 3
 
+    def repr(self):
+        if random() < self.p_repr :
+            dir=[
+                (self.x, self.y - 1),  # Case au-dessus
+                (self.x, self.y + 1),  # Case en dessous
+                (self.x - 1, self.y),  # Case à gauches
+                (self.x + 1, self.y)   # Case à droite
+            ]
+            shuffle(dir)
+            found=False
+            for x,y in dir:
+                if not (self.w.forest.forest[x][y] in [1,2,3] or self.w.terrain.objectMap[x][y] in [5,2] or self.w.terrain.terrainMap[x][y] in [5,8] or self.w.agentMap[x][y]!=0):
+                    found=True
+                    break
+            if found:
+                self.w.addHuman(Humain(x,y,self.w,self))
+                self.energie-=10
+
+
     def chasser_prey(self):
         for prey in self.w.preyList:
             if prey.x == self.x and prey.y == self.y:
@@ -225,6 +251,7 @@ class Humain(Agent): #AgentID = 3
 
             if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] in [1,2]:
                 self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+                return 
 
         comp=self.tribu.level
         if comp in [1,2] and self.tribu.humanID == self.ID:
@@ -243,16 +270,15 @@ class Humain(Agent): #AgentID = 3
     def chasser_pred(self):
         for pred in self.w.predatorList:
             if pred.alive and pred.x == self.x and pred.y == self.y:
-                if min(self.strength,pred.strength)/max(self.strength,pred.strength) <= random():
-                    if self.strength >= pred.strength:
-                        pred.alive = False
-                        
-                        if self.tribu.level>=3:
-                            self.foodStock+=max(500+self.energie-self.maxEnergie,0)
-                        self.energie = min(self.energie+500,self.maxEnergie)
-                    else:
-                        self.alive = False
-                        pred.energie = min(pred.energie+250,pred.maxEnergie)
+                if self.strength >= pred.strength:
+                    pred.alive = False
+                    
+                    if self.tribu.level>=3:
+                        self.foodStock+=max(500+self.energie-self.maxEnergie,0)
+                    self.energie = min(self.energie+500,self.maxEnergie)
+                else:
+                    self.alive = False
+                    pred.energie = min(pred.energie+250,pred.maxEnergie)
                 return
 
 
@@ -273,8 +299,8 @@ class Humain(Agent): #AgentID = 3
                         self.energie = min(self.energie + 100, self.maxEnergie)
                         
         else:
-            if self.energie < 100:
-                for _ in range(int((self.maxEnergie - self.energie) // 10)):
+            if self.energie < self.maxEnergie:
+                for _ in range(int((self.maxEnergie - self.energie) // 100)):
                     for dx, dy in directions:
                         if self.w.forest.fruit[dx][dy] > 0:
                             self.w.forest.fruit[dx][dy] -= 1
@@ -419,10 +445,9 @@ class Humain(Agent): #AgentID = 3
             perteTemp=(self.w.meteo.tempMap[self.x][self.y]-25)//3*(self.hotres/100)
         elif self.w.meteo.tempMap[self.x][self.y]<=15:
             perteTemp=(self.w.meteo.tempMap[self.x][self.y]+15)//3*(self.coldres/100)
-        print(perteTemp)
 
         self.energie-=self.pertePassif+perteTemp
-
+        self.repr()
         match self.tribu.level:
             case 0:
                 if(not self.alive):
@@ -514,12 +539,12 @@ dirChanger=1
 class PredatorAgent(Agent):
     def __init__(self,x,y,w,par=None):
         super().__init__(x,y,w,2,parent=par)
-        self.pertePassif=self.hungres
+        self.pertePassif=(100-self.hungres)//10
         self.perteActive=(110-self.strength)//10
         self.p_dep=self.swiftness/100
-        self.p_repr=0.005
+        self.p_repr=0.003
         self.dir=0
-        self.maxEnergie=1000
+        self.maxEnergie=1500
         self.energie = self.maxEnergie
         self.w.agentMap[x][y]=2
 
@@ -572,7 +597,7 @@ class PredatorAgent(Agent):
         for prey in self.w.preyList:
             if prey.x == self.x and prey.y == self.y:
                 prey.alive = False
-        self.energie = min(self.energie+50,self.maxEnergie)
+        self.energie = min(self.energie+2500,self.maxEnergie)
     
     def starve(self):
         if self.energie <= 0:
@@ -583,15 +608,19 @@ class PredatorAgent(Agent):
         if self.dir>=2:
             mult=-1
         else:
-            mult=1
+            mult=1 
+        
+        print(self.energie)
 
         for (x,y) in visionPred[self.dir%2]:
             trueX,trueY=x*mult+self.x,y*mult+self.y
 
             if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 1 or self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 3:
                 self.dir=chose_dir_follow((self.x,self.y),(trueX,trueY))
+                return
 
-        self.dir =  randint(0, 3)
+        if random()>= 0.6:
+            self.dir =  randint(0, 3)
 
 
 
@@ -623,7 +652,6 @@ class PredatorAgent(Agent):
             perteTemp=(self.w.meteo.tempMap[self.x][self.y]-25)//3*(self.hotres/100)
         elif self.w.meteo.tempMap[self.x][self.y]<=15:
             perteTemp=(self.w.meteo.tempMap[self.x][self.y]+15)//3*(self.coldres/100)
-        print(perteTemp)
 
         self.energie-=self.pertePassif+perteTemp
 
@@ -649,12 +677,13 @@ dirChanger=1
 class PreyAgent(Agent):
     def __init__(self,x,y,w,par=None):
         super().__init__(x,y,w,1,parent=par)
-        self.p_repr=0.005
-        self.p_dep=0.80
-        self.hunger=5
+        self.pertePassif=(100-self.hungres)//10
+        self.perteActive=(110-self.strength)//10
+        self.p_dep=self.swiftness/100
+        self.p_repr=0.003
         self.dir=0
-        self.maxEnergie= 1000
-        self.energie = 100
+        self.maxEnergie= 2000
+        self.energie = self.maxEnergie
         self.w.agentMap[x][y]=1
     
     def premove(self):
@@ -692,6 +721,23 @@ class PreyAgent(Agent):
                 self.x=max(self.x-1,0)
         self.w.agentMap[self.x][self.y] = 1
 
+    def cueillir(self):
+        directions = [
+                (max(self.x-1, 0), self.y),    # Case à gauche
+                (min(self.x+1, self.w.dx-1), self.y),  # Case à droite
+                (self.x, max(self.y-1, 0)),    # Case en haut
+                (self.x, min(self.y+1, self.w.dy-1))   # Case en bas
+                ]
+        if self.energie < self.maxEnergie:
+            for _ in range(int((self.maxEnergie - self.energie) // 1000)):
+                for dx, dy in directions:
+                    if self.w.forest.fruit[dx][dy] > 0:
+                        self.w.forest.fruit[dx][dy] -= 1
+                        self.energie = min(self.energie + 1000, self.maxEnergie)
+                        if self.energie >= self.maxEnergie:
+                            return
+
+
     def starve(self):
         if self.energie <= 0:
             self.alive = False
@@ -706,10 +752,12 @@ class PreyAgent(Agent):
         for (x,y) in visionPrey[self.dir%2]:
             trueX,trueY=x*mult+self.x,y*mult+self.y
 
-            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] == 2:
+            if self.w.agentMap[max(min(trueX,self.w.dx-1),0)][max(min(trueY,self.w.dy-1),0)] in [2,3]:
                 self.dir=(chose_dir_follow((self.x,self.y),(trueX,trueY))-2)%4
+                return
 
-        self.dir =  randint(0, 3)
+        if random()>= 0.6:
+            self.dir =  randint(0, 3)
 
     def repr(self):
         if random() < self.p_repr :
@@ -732,7 +780,14 @@ class PreyAgent(Agent):
     def step(self):
         if(not self.alive):
            return
-        
+        perteTemp=0
+        if self.w.meteo.tempMap[self.x][self.y]>=25:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]-25)//3*(self.hotres/100)
+        elif self.w.meteo.tempMap[self.x][self.y]<=15:
+            perteTemp=(self.w.meteo.tempMap[self.x][self.y]+15)//3*(self.coldres/100)
+
+        self.energie-=self.pertePassif+perteTemp
+
         self.repr()
 
         if random() > self.p_dep:            
@@ -740,8 +795,7 @@ class PreyAgent(Agent):
 
             if self.premove():
                 self.move()
-                self.energie -= self.hunger
-
+                self.energie -= self.perteActive
         self.starve()
         self.w.agentDirMap[self.x][self.y]=self.dir
 
