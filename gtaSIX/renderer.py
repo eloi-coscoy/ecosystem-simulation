@@ -236,14 +236,12 @@ class Game:
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/rocks_W.png',2,5)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_N.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_E.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_S.png','gtaSIX/assets/kenney_sketch-town-expansion/Tiles/furrow_crop_W.png',2,6) 
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/tree_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/tree_W.png',2,7)
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/structure_tent_W.png',2,8)
+        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_door_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_door_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_door_S.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_door_W.png',2,8)
         self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_S.png',"gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_W.png",2,9)
-
-
 
         self.loadImageDir('gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png','gtaSIX/assets/Sprout Lands - Sprites - Basic pack/Characters/Free Cow Sprites.png',1,1)
         self.loadImageDir('gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png','gtaSIX/assets/Outline/MiniWolf.png',1,2)
-        self.loadImageDir('gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_N.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_E.png','gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_S.png',"gtaSIX/assets/kenney_sketch-desert/Tiles/building_dark_sides_windows_W.png",1,3)
+        self.loadImageDir('gtaSIX/assets/kenney_tiny-dungeon/Tiles/tile_0085.png','gtaSIX/assets/kenney_tiny-dungeon/Tiles/tile_0085.png','gtaSIX/assets/kenney_tiny-dungeon/Tiles/tile_0085.png','gtaSIX/assets/kenney_tiny-dungeon/Tiles/tile_0085.png',1,3)
     
     
     def stepGame(self):
