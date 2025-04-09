@@ -51,7 +51,7 @@ def distance(point1, point2):
 def is_collision(point, obstacles):
     return obstacles[point[0]][point[1]]
 
-def rrt(start, goal, grid_size, obstacles, max_iter=10000, step_size=1):
+def rrt(start, goal, grid_size, obstacles, max_iter=1000, step_size=1):
     if start==goal:
         return [start]
     tree = [start]

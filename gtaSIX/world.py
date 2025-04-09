@@ -542,7 +542,7 @@ class PredatorAgent(Agent):
         self.pertePassif=(100-self.hungres)//10
         self.perteActive=(110-self.strength)//10
         self.p_dep=self.swiftness/100
-        self.p_repr=0.003
+        self.p_repr=0.004
         self.dir=0
         self.maxEnergie=1500
         self.energie = self.maxEnergie
@@ -680,7 +680,7 @@ class PreyAgent(Agent):
         self.pertePassif=(100-self.hungres)//10
         self.perteActive=(110-self.strength)//10
         self.p_dep=self.swiftness/100
-        self.p_repr=0.003
+        self.p_repr=0.004
         self.dir=0
         self.maxEnergie= 2000
         self.energie = self.maxEnergie

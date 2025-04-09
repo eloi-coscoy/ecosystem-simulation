@@ -187,7 +187,7 @@ class Terrain:
         self.world.meteo.humMap[x][y]=40
 
         self.terrainMap[x][y]=4 #dark grass
-        if random() <= 0.6:
+        if random() <= 0.7:
             self.world.forest.forest[x][y]=1
 
     def spawn_colline(self,x,y):

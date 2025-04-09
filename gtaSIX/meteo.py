@@ -91,7 +91,7 @@ class Meteo :
 
 
     def set_new_weather_condition(self,tick):
-        Meteotick=tick*3
+        Meteotick=tick*10
         if self.state in [1,2]:
             self.hum=95
             if self.state ==1 and self.temp<=5 and random()<=0.75:
@@ -144,9 +144,14 @@ class Meteo :
             return 0.2
         
     def fonction_alteration_saison_temp(self, tick):
-        if tick % 100 == 0:
-            self.saison = (self.saison + 1) % 4
-
+        if tick % 400 <= 100:
+            self.saison = 0
+        elif tick % 400 <= 200:
+            self.saison = 1
+        elif tick % 400 <= 300:
+            self.saison = 2
+        else :
+            self.saison = 3
 
         match self.saison:
             case 0:

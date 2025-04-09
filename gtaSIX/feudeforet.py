@@ -24,7 +24,7 @@ class Forest:
 
 
         
-        self.densite = 0.6
+
         
         
         # Liste des cases à shuffle
@@ -85,7 +85,7 @@ class Forest:
 
             elif self.forest[x][y] == 1:
                 if (any(self.forest[nx][ny] == 2 for nx, ny in [(x-1, y), (x+1, y), (x, y-1), (x, y+1)] if 0 <= nx < self.dx and 0 <= ny < self.dy) and
-                    random() <= self.propagate) or random() <= self.pFire:
+                    random() <= self.propagate+0.3) or random() <= self.pFire/10:
                     self.forest[x][y] = 2
         
 
